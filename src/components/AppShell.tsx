@@ -19,7 +19,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isDemo = state.accountId === 'demo';
 
   return (
-    <div className="min-h-screen bg-[#F7FAF7] text-[#172B29]">
+    <div className={`min-h-screen bg-[#F7FAF7] text-[#172B29] ${state.profile.theme === 'dark' ? 'theme-dark' : ''}`}>
       <div className="mx-auto flex min-h-screen max-w-6xl lg:gap-6">
         {/* Desktop left rail */}
         {!isPublic && (
@@ -97,6 +97,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
 
         <main className={`w-full min-w-0 flex-1 px-4 pb-28 pt-4 sm:px-6 lg:pb-10 lg:pt-6 ${isPublic ? 'mx-auto max-w-5xl' : ''}`}>
+          <div key={pathname} className="animate-fade-up">
           {!isPublic && (
             <header className="mb-4 flex items-center justify-between lg:hidden">
               <Link href="/today" className="flex items-center gap-2">
@@ -115,6 +116,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </header>
           )}
           {children}
+          </div>
         </main>
       </div>
 

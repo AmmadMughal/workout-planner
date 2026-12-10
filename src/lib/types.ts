@@ -46,6 +46,8 @@ export interface PlanDayExercise {
   loadBasis?: LoadBasis;
   rir?: number;
   required: boolean;
+  /** Short coaching cue shown with this exercise in the plan (our own wording). */
+  note?: string;
 }
 
 export interface PlanDay {
@@ -215,6 +217,8 @@ export interface Profile {
   mealReminderEnabled: boolean;
   quietStart: string; // HH:MM
   quietEnd: string; // HH:MM
+  /** App colour theme. Light is the default; dark is the near-black + green reference look. */
+  theme: 'light' | 'dark';
 }
 
 export interface OnboardingData {

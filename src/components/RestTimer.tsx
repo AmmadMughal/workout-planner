@@ -26,6 +26,9 @@ export function RestTimer({ defaultSeconds = 90, onDone }: { defaultSeconds?: nu
     saved?.paused ? saved.remainingMs : defaultSeconds * 1000,
   );
   const [paused, setPaused] = useState(() => Boolean(saved?.paused));
+  const [totalSeconds, setTotalSeconds] = useState(() =>
+    saved ? Math.max(defaultSeconds, Math.ceil((saved.deadline - Date.now()) / 1000), Math.ceil(saved.remainingMs / 1000)) : defaultSeconds,
+  );
   const [running, setRunning] = useState(() =>
     Boolean(saved && (saved.paused || saved.deadline > Date.now())),
   );
@@ -64,6 +67,7 @@ export function RestTimer({ defaultSeconds = 90, onDone }: { defaultSeconds?: nu
     // eslint-disable-next-line react-hooks/purity -- event handler, not render: stamping the deadline when the user starts the timer.
     const dl = Date.now() + seconds * 1000;
     setDeadline(dl);
+    setTotalSeconds(seconds);
     setRemainingMs(seconds * 1000);
     setPaused(false);
     setRunning(true);
@@ -103,6 +107,10 @@ export function RestTimer({ defaultSeconds = 90, onDone }: { defaultSeconds?: nu
   const total = Math.ceil(remainingMs / 1000);
   const mm = String(Math.floor(total / 60)).padStart(2, '0');
   const ss = String(total % 60).padStart(2, '0');
+  // Animated countdown ring: fraction of the timer still remaining.
+  const ringR = 24;
+  const ringC = 2 * Math.PI * ringR;
+  const ringFraction = totalSeconds > 0 ? Math.max(0, Math.min(1, remainingMs / (totalSeconds * 1000))) : 0;
 
   if (!running) {
     return (
@@ -129,8 +137,23 @@ export function RestTimer({ defaultSeconds = 90, onDone }: { defaultSeconds?: nu
       aria-label={`Rest timer, ${mm} minutes ${ss} seconds remaining${paused ? ', paused' : ''}`}
       className="flex flex-wrap items-center gap-3 rounded-xl bg-[#133632] p-3 text-white"
     >
-      <span className="text-2xl font-bold tabular-nums" aria-hidden="true">
-        {mm}:{ss}
+      <span className="relative flex h-16 w-16 shrink-0 items-center justify-center" aria-hidden="true">
+        <svg width={64} height={64} viewBox="0 0 64 64" className="-rotate-90">
+          <circle cx={32} cy={32} r={ringR} fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth={5} />
+          <circle
+            cx={32}
+            cy={32}
+            r={ringR}
+            fill="none"
+            stroke="#C9F477"
+            strokeWidth={5}
+            strokeLinecap="round"
+            strokeDasharray={ringC}
+            strokeDashoffset={ringC * (1 - ringFraction)}
+            style={{ transition: 'stroke-dashoffset 0.25s linear' }}
+          />
+        </svg>
+        <span className="absolute text-sm font-bold tabular-nums">{mm}:{ss}</span>
       </span>
       <span className="text-sm">{paused ? 'Paused' : 'Rest — breathe, then go again.'}</span>
       <div className="ml-auto flex gap-2">

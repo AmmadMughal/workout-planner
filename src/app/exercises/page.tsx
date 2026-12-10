@@ -34,6 +34,9 @@ export default function ExercisesPage() {
   return (
     <div>
       <PageTitle title="Exercise library" sub={`${EXERCISES.length} reviewed exercises. Search names and aliases, filter by muscle, equipment and level.`} />
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Link href="/visuals"><Btn>All Visuals — 3D gallery</Btn></Link>
+      </div>
       <Card className="mb-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Search">

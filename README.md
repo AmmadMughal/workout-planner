@@ -10,12 +10,17 @@ seeing progress over time. Built from the v1.0 build specification (10 Dec 2026)
   with two weeks of seeded demo history.
 - **Onboarding** (`/onboarding`) — 6 steps: account (18+), goal, training, optional
   measurements (BMI), food preferences, preview + activate.
-- **Exercise library** (`/exercises`) — 70 reviewed exercises with search and
+- **Exercise library** (`/exercises`) — 80 reviewed exercises with search and
   muscle / equipment / level filters, start/end SVG illustrations, cues, common
-  mistakes and alternatives.
+  mistakes and alternatives, plus per-exercise **Do's and Don'ts** (4 each) and a
+  real-time **3D animated figure** (see below).
 - **Plans** (`/plans`) — Full Body 2–3d, Upper/Lower 4d, PPL 3d, PPL 6d (A/B),
   Muscle-group split 3–5d, Home Bodyweight 2–3d, plus a custom plan builder with
-  draft autosave and explicit publish.
+  draft autosave and explicit publish. The **PPL 6-day template is seeded with the
+  exact reference schedule** (Push A / Pull A / Legs A / Push B / Pull B / Legs B,
+  Sat–Thu, Friday rest, 60–70 min sessions, 10,000 steps/day) with per-exercise
+  coaching tips, a 7-rule Training Rules section and a Fuel It Right sample
+  nutrition note (1,650 kcal example — an example, not a prescription).
 - **Dynamic days** — every weekday (Mon–Sun) has its own Training / Rest / Active
   recovery / Unscheduled toggle, in onboarding and in Plan → Edit schedule.
   Templates adapt to the days you turn on (PPL runs Push/Pull/Legs across 3 days,
@@ -46,7 +51,39 @@ seeing progress over time. Built from the v1.0 build specification (10 Dec 2026)
 - **Calendar** (`/calendar`) — move/swap once (with a warning before replacing an
   explicitly chosen rest day), skip with reason, pause windows, missed/partial handling.
 - **Settings + Privacy** (`/settings`, `/settings/privacy`) — units, timezone, week
-  start, reminder prefs with quiet hours, JSON + CSV export, delete all data.
+  start, reminder prefs with quiet hours, JSON + CSV export, delete all data, and a
+  **theme toggle** (Light, the default, or Dark — near-black `#0a0a0a` with a bright
+  green `#22c55e` accent, inspired by the reference PPL site).
+- **All Visuals** (`/visuals`) — the PPL exercises grouped Push / Pull / Legs as
+  SVG thumbnails; tapping a card mounts a single 3D viewer. Linked from the
+  exercise library and the PPL template page. A sticky day-tab pill row (Sat–Fri)
+  sits on Today and Plan for quick day jumps.
+
+## Animated figures, 3D viewer and do/don't data
+
+- **3D animated figure (the "GIF" requirement).** Every exercise has a real-time
+  3D demo instead of a GIF file: an articulated Three.js mannequin (head, torso,
+  limbs, hands, feet as capsules/spheres, shaded materials, soft shadows, ground
+  grid) that loops the rep for that exercise's movement pattern. The viewer
+  auto-plays, supports drag-to-orbit, zoom, play/pause, speed (0.5×–2×) and
+  Start/End pose buttons that freeze the figure at each end of the rep. It is
+  labelled "3D demo" in the UI. Three.js is lazy-loaded (client-only dynamic
+  import) only on pages that show the viewer — landing, Today, Meals and Progress
+  never ship it. The static SVG figure is the fallback when WebGL is unavailable
+  or reduced-motion is on.
+- **Motion patterns.** `src/lib/motion3d.ts` maps each exercise to one of 31
+  motion variants (squat, hinge, bench-press, overhead-press, vertical/horizontal
+  pull, curl, leg-curl, shrug, fly, dip, leg-extension, calf-raise, lunge, core
+  and more) with per-variant tempo, orientation (standing / lying-back / prone /
+  seated / hanging) and prop (barbell / dumbbell / kettlebell / bench / bar).
+  Tests assert no exercise falls back to the generic variant.
+- **Do's and Don'ts.** Every exercise carries `dos` (4) and `donts` (4), derived
+  from its cues and common mistakes plus standard safe-training guidance
+  (neutral spine, controlled tempo, full range, no bouncing or locking out).
+  They render as green/red panels on the exercise detail page (WCAG AA contrast)
+  and the top 2 don'ts show inline in the workout logger technique sheet.
+  Tests assert ≥3 dos and ≥3 don'ts per exercise, no duplicates, and don'ts that
+  start with "Don't " and use base verbs.
 
 ## Demo mode and persistence
 
@@ -84,9 +121,10 @@ npm test           # vitest unit tests
 
 Next.js 15 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS v4.
 No external API keys. No licensed images — exercise start/end positions are
-CSS/SVG illustrations with text descriptions. Design tokens from the spec:
+CSS/SVG illustrations with text descriptions, and the animated figures are a
+real-time Three.js mannequin (no GIF files shipped). Design tokens from the spec:
 bg `#F7FAF7`, text `#172B29`, primary `#133632`, emphasis `#C9F477`,
-border `#CBDAD2`.
+border `#CBDAD2`; the dark theme uses `#0a0a0a` / `#22c55e`.
 
 ## Tests
 

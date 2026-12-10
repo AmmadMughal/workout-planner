@@ -1,10 +1,22 @@
 'use client';
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import { getExercise } from '@/data/exercises';
-import { ExerciseFigure } from '@/components/ExerciseFigure';
+import { DosDonts } from '@/components/DosDonts';
+import { MuscleBodyMap } from '@/components/MuscleBodyMap';
 import { Btn, Card, Chip, PageTitle } from '@/components/ui';
+
+// Three.js is lazy-loaded inside the viewer (dynamic import in useEffect) and
+// this component is client-only, so the 3D bundle never ships on other pages.
+const Exercise3DViewer = dynamic(
+  () => import('@/components/Exercise3DViewer').then((m) => m.Exercise3DViewer),
+  {
+    ssr: false,
+    loading: () => <div className="skeleton h-72 rounded-2xl" aria-label="Loading 3D demo" />,
+  },
+);
 
 export default function ExerciseDetailPage() {
   const params = useParams();
@@ -26,14 +38,36 @@ export default function ExerciseDetailPage() {
       </div>
 
       <Card className="mb-4">
-        <h2 className="mb-3 text-lg font-bold">Start and end positions</h2>
-        <ExerciseFigure pattern={ex.pattern} startDescription={ex.startDescription} endDescription={ex.endDescription} />
+        <h2 className="mb-3 text-lg font-bold">How to do it — 3D demo</h2>
+        <Exercise3DViewer
+          slug={ex.slug}
+          pattern={ex.pattern}
+          name={ex.name}
+          startDescription={ex.startDescription}
+          endDescription={ex.endDescription}
+        />
+        <dl className="mt-3 space-y-1 text-sm">
+          <div>
+            <dt className="inline font-semibold">Start: </dt>
+            <dd className="inline text-[#172B29]/80">{ex.startDescription}</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold">End: </dt>
+            <dd className="inline text-[#172B29]/80">{ex.endDescription}</dd>
+          </div>
+        </dl>
         {ex.setup && <p className="mt-3 text-sm text-[#172B29]/80"><strong>Setup:</strong> {ex.setup}</p>}
       </Card>
 
       <Card className="mb-4">
-        <h2 className="text-lg font-bold">Muscles</h2>
-        <p className="mt-1 text-sm"><strong>Primary:</strong> {ex.primaryMuscles.join(', ')}</p>
+        <h2 className="mb-3 text-lg font-bold">Do&rsquo;s and don&rsquo;ts</h2>
+        <DosDonts dos={ex.dos} donts={ex.donts} />
+      </Card>
+
+      <Card className="mb-4">
+        <h2 className="mb-3 text-lg font-bold">Muscles worked</h2>
+        <MuscleBodyMap primaryMuscles={ex.primaryMuscles} secondaryMuscles={ex.secondaryMuscles} />
+        <p className="mt-3 text-sm"><strong>Primary:</strong> {ex.primaryMuscles.join(', ')}</p>
         {ex.secondaryMuscles.length > 0 && <p className="mt-1 text-sm"><strong>Secondary:</strong> {ex.secondaryMuscles.join(', ')}</p>}
         <p className="mt-2 text-sm"><strong>Equipment:</strong> {ex.equipment.join(', ')}</p>
       </Card>

@@ -6,7 +6,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useStore, activePlan } from '@/lib/store';
 import { Btn, Card, Chip, EmptyState, PageTitle } from '@/components/ui';
 import { WeekStrip } from '@/components/WeekStrip';
-import { addDaysISO, deriveWeekSchedule, formatDateLong, todayISO, uid, weekStartISO } from '@/lib/domain';
+import { DayTabPills } from '@/components/DayTabPills';
+import { EmptyArt } from '@/components/Illustrations';
+import { AnimatedCounter, StreakFlame } from '@/components/Engagement';
+import { addDaysISO, buildDayRecords, computeCurrentStreak, countWorkingSets, deriveWeekSchedule, formatDateLong, todayISO, uid, weekStartISO } from '@/lib/domain';
 import { getExercise } from '@/data/exercises';
 import type { SkipReason, WorkoutSession } from '@/lib/types';
 import { Suspense } from 'react';
@@ -37,6 +40,14 @@ function TodayInner() {
   const daySession = state.sessions.find((s) => s.localDate === viewDate && s.status !== 'abandoned');
   const sessionDef = plan?.sessions.find((s) => s.label === dayEntry?.sessionLabel);
   const mealsToday = state.mealPlan[viewDate];
+
+  const streakRecords = plan
+    ? buildDayRecords(plan, state.sessions, state.skips, state.pauses, state.overrides, addDaysISO(today, -89), today, today)
+    : [];
+  const currentStreak = computeCurrentStreak(streakRecords, today);
+  const weekStart7 = addDaysISO(today, -6);
+  const weekSessions = state.sessions.filter((s) => s.localDate >= weekStart7 && s.localDate <= today);
+  const weekSets = weekSessions.reduce((n, s) => n + countWorkingSets(s), 0);
 
   const startWorkout = (label: string, planDayId: string | null) => {
     const def = plan?.sessions.find((s) => s.id === planDayId) ?? plan?.sessions.find((s) => s.label === label);
@@ -123,6 +134,8 @@ function TodayInner() {
         sub={isToday ? formatDateLong(today) : `${formatDateLong(viewDate)} · ${viewDate < today ? 'past' : 'upcoming'}`}
       />
 
+      <DayTabPills viewDate={viewDate} />
+
       {openSession && openSession.localDate !== viewDate && (
         <p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">
           You have an open workout from {formatDateLong(openSession.localDate)} ({openSession.planDayLabel}).{' '}
@@ -137,10 +150,30 @@ function TodayInner() {
         </p>
       </Card>
 
+      {plan && (
+        <Card className="mb-4">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+            <StreakFlame count={currentStreak} />
+            <div>
+              <p className="text-sm font-semibold text-[#172B29]/60">Working sets this week</p>
+              <p className="text-2xl font-bold"><AnimatedCounter value={weekSets} /></p>
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-[#172B29]/60">Workouts completed</p>
+              <p className="text-2xl font-bold">
+                <AnimatedCounter value={state.sessions.filter((s) => s.status === 'completed').length} />
+              </p>
+            </div>
+            <Link href="/progress" className="ml-auto text-sm font-semibold text-[#133632] underline">View progress</Link>
+          </div>
+        </Card>
+      )}
+
       {!plan && (
         <EmptyState
           title="No active plan yet"
           body="Choose a template or build a custom plan — or browse the library without one."
+          art={<EmptyArt variant="workout" />}
           action={
             <Link href="/onboarding">
               <Btn>Set up my plan</Btn>
@@ -155,10 +188,16 @@ function TodayInner() {
             <h2 className="text-xl font-bold">Planned rest</h2>
             <Chip>Rest day</Chip>
           </div>
-          <p className="mt-2 text-[#172B29]/70">
+          <p className="mt-2 text-lg font-semibold text-[#133632]">Full recovery. Muscle grows today.</p>
+          <p className="mt-1 text-[#172B29]/70">
             Nothing is due today. Rest days are neutral — they never break your streak and never count
             against adherence. Light movement is fine if you want it.
           </p>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-[#172B29]/80">
+            <li>Take an easy 20–30 minute walk and aim for 10,000 steps across the day.</li>
+            <li>Use the spare time to prep meals for the week ahead.</li>
+            <li>Get 8 hours of sleep tonight — recovery is when the training pays off.</li>
+          </ul>
           <div className="mt-4 flex flex-wrap gap-2">
             <Btn variant="secondary" onClick={startAdHoc}>Log an extra workout</Btn>
             <Link href="/meals"><Btn variant="secondary">Plan meals</Btn></Link>

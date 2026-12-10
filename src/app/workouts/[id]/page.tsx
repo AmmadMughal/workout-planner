@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useParams, useRouter } from 'next/navigation';
 import { useStore } from '@/lib/store';
 import { Btn, Card, Chip, Field, PageTitle, inputCls } from '@/components/ui';
 import { RestTimer } from '@/components/RestTimer';
-import { ExerciseFigure } from '@/components/ExerciseFigure';
+import { Confetti } from '@/components/Engagement';
+import { TopDonts } from '@/components/DosDonts';
 import {
   countWorkingSets,
   diffDaysISO,
@@ -18,6 +20,15 @@ import {
 } from '@/lib/domain';
 import { getExercise, searchExercises } from '@/data/exercises';
 import type { WorkoutSession, WorkoutSet } from '@/lib/types';
+
+// 3D viewer is client-only and lazy — Three.js never ships on other pages.
+const Exercise3DViewer = dynamic(
+  () => import('@/components/Exercise3DViewer').then((m) => m.Exercise3DViewer),
+  {
+    ssr: false,
+    loading: () => <div className="skeleton h-48 rounded-2xl" aria-label="Loading 3D demo" />,
+  },
+);
 
 function SetRow({
   set,
@@ -36,7 +47,7 @@ function SetRow({
   const isTimed = ex?.trackingMode === 'timed';
   const isLoaded = ex?.trackingMode === 'loaded' || ex?.trackingMode === 'bodyweight';
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#CBDAD2] bg-white p-2">
+    <div className={`flex flex-wrap items-center gap-2 rounded-xl border border-[#CBDAD2] bg-white p-2 ${set.status === 'synced' ? 'animate-set-flash' : ''}`}>
       <span className="w-14 text-sm font-bold">
         Set {set.position} {set.kind === 'warmup' ? '(warm-up)' : ''}
       </span>
@@ -316,7 +327,10 @@ export default function WorkoutPage() {
       />
 
       {showSummary && finished && (
-        <Card className="mb-4 !border-[#133632]">
+        <Confetti show={session.status === 'completed'} />
+      )}
+      {showSummary && finished && (
+        <Card className="animate-pop-in mb-4 !border-[#133632]">
           <h2 className="text-xl font-bold">{session.status === 'completed' ? 'Workout complete' : 'Finished as partial'}</h2>
           <ul className="mt-2 space-y-1 text-[#172B29]/80">
             <li>Time: about {elapsedMin} min</li>
@@ -395,10 +409,21 @@ export default function WorkoutPage() {
                   <details>
                     <summary className="cursor-pointer text-sm font-semibold text-[#133632]">View technique</summary>
                     <div className="mt-2">
-                      <ExerciseFigure pattern={ex.pattern} startDescription={ex.startDescription} endDescription={ex.endDescription} />
+                      <Exercise3DViewer
+                        slug={ex.slug}
+                        pattern={ex.pattern}
+                        name={ex.name}
+                        startDescription={ex.startDescription}
+                        endDescription={ex.endDescription}
+                        compact
+                        showControls={false}
+                      />
                       <ul className="mt-2 list-disc pl-5 text-sm text-[#172B29]/80">
                         {ex.cues.map((c) => <li key={c}>{c}</li>)}
                       </ul>
+                      <div className="mt-2">
+                        <TopDonts donts={ex.donts} limit={2} />
+                      </div>
                     </div>
                   </details>
 

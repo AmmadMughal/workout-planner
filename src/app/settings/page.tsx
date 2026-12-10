@@ -58,6 +58,26 @@ export default function SettingsPage() {
             </select>
           </Field>
         </div>
+        <Field label="Theme">
+          <div role="group" aria-label="Theme" className="flex gap-2">
+            {(['light', 'dark'] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={p.theme === t}
+                onClick={() => setProfile({ theme: t })}
+                className={`min-h-[44px] flex-1 rounded-xl border px-3 font-semibold capitalize transition-all duration-150 ${
+                  p.theme === t
+                    ? 'border-[#133632] bg-[#133632] text-white'
+                    : 'border-[#CBDAD2] bg-white text-[#172B29] hover:bg-[#e6efe9]'
+                }`}
+              >
+                {t === 'light' ? 'Light' : 'Dark'}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1 text-sm text-[#172B29]/60">Dark is the near-black + green look from the reference plan.</p>
+        </Field>
         <label className="flex min-h-[44px] items-start gap-3 rounded-xl border border-[#CBDAD2] p-3">
           <input type="checkbox" checked={p.hideCalories} onChange={(e) => setProfile({ hideCalories: e.target.checked })} className="mt-1 h-5 w-5 accent-[#133632]" />
           <span>

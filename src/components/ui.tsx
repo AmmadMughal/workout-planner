@@ -18,7 +18,7 @@ export function Btn({
   ariaLabel?: string;
 }) {
   const base =
-    'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-base font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
+    'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-base font-semibold transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0';
   const styles = {
     primary: 'bg-[#133632] text-white hover:bg-[#0e2a27]',
     secondary: 'bg-white text-[#133632] border border-[#CBDAD2] hover:bg-[#F7FAF7]',
@@ -40,7 +40,7 @@ export function Btn({
 
 export function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border border-[#CBDAD2] bg-white p-4 shadow-sm ${className}`}>{children}</div>
+    <div className={`rounded-2xl border border-[#CBDAD2] bg-white p-4 shadow-sm transition-all duration-200 hover:shadow-md ${className}`}>{children}</div>
   );
 }
 
@@ -74,9 +74,10 @@ export function PageTitle({ title, sub }: { title: string; sub?: string }) {
   );
 }
 
-export function EmptyState({ title, body, action }: { title: string; body: string; action?: React.ReactNode }) {
+export function EmptyState({ title, body, action, art }: { title: string; body: string; action?: React.ReactNode; art?: React.ReactNode }) {
   return (
     <div className="rounded-2xl border border-dashed border-[#CBDAD2] bg-white p-6 text-center">
+      {art ? <div className="animate-fade-up mb-2">{art}</div> : null}
       <p className="text-lg font-semibold text-[#172B29]">{title}</p>
       <p className="mt-1 text-base text-[#172B29]/70">{body}</p>
       {action ? <div className="mt-4 flex justify-center">{action}</div> : null}

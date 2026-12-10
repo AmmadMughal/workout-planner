@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useStore, activePlan } from '@/lib/store';
 import { Btn, Card, Chip, Field, PageTitle, inputCls } from '@/components/ui';
+import { AnimatedCounter, ProgressRing, StreakFlame } from '@/components/Engagement';
+import { EmptyArt } from '@/components/Illustrations';
 import {
   addDaysISO,
   buildDayRecords,
@@ -27,7 +29,7 @@ function BarChart({ data, label }: { data: { label: string; value: number }[]; l
         {data.map((d) => (
           <div key={d.label} className="flex flex-1 flex-col items-center gap-1">
             <span className="text-xs font-bold tabular-nums">{d.value}</span>
-            <div className="w-full rounded-t-md bg-[#133632]" style={{ height: `${Math.max(4, (d.value / max) * 96)}px` }} />
+            <div className="w-full rounded-t-md bg-[#133632] animate-bar-grow" style={{ height: `${Math.max(4, (d.value / max) * 96)}px` }} />
             <span className="text-[11px] text-[#172B29]/60">{d.label}</span>
           </div>
         ))}
@@ -140,39 +142,45 @@ export default function ProgressPage() {
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <Card>
           <p className="text-sm font-semibold text-[#172B29]/60">Current streak</p>
-          <p className="text-3xl font-bold tabular-nums">{currentStreak} <span className="text-base font-semibold">workout{currentStreak === 1 ? '' : 's'}</span></p>
-          <p className="text-sm text-[#172B29]/60">Consecutive completed training days. Rest, recovery and paused days are neutral; partial, skipped or missed days break the run.</p>
+          <p className="mt-1"><StreakFlame count={currentStreak} /></p>
+          <p className="mt-2 text-sm text-[#172B29]/60">Consecutive completed training days. Rest, recovery and paused days are neutral; partial, skipped or missed days break the run.</p>
         </Card>
         <Card>
           <p className="text-sm font-semibold text-[#172B29]/60">Longest streak</p>
-          <p className="text-3xl font-bold tabular-nums">{longest.length} <span className="text-base font-semibold">workout{longest.length === 1 ? '' : 's'}</span></p>
+          <p className="text-3xl font-bold tabular-nums"><AnimatedCounter value={longest.length} /> <span className="text-base font-semibold">workout{longest.length === 1 ? '' : 's'}</span></p>
           <p className="text-sm text-[#172B29]/60">
             {longest.startDate ? `${longest.startDate} → ${longest.endDate}` : 'No completed training days yet.'}
           </p>
         </Card>
         <Card>
           <p className="text-sm font-semibold text-[#172B29]/60">Adherence (last 90 days)</p>
-          <p className="text-3xl font-bold tabular-nums">
-            {adherence.rate === null ? '—' : `${Math.round(adherence.rate * 100)}%`}
-          </p>
-          <p className="text-sm text-[#172B29]/60">
-            {adherence.completed} completed of {adherence.eligible} due training days
-            {adherence.partial ? ` · ${adherence.partial} partial` : ''}{adherence.skipped ? ` · ${adherence.skipped} skipped` : ''}{adherence.missed ? ` · ${adherence.missed} missed` : ''}
-            {adherence.rate === null ? ' · No due dates in this period.' : ''}
-          </p>
+          {adherence.rate === null ? (
+            <p className="text-3xl font-bold tabular-nums">—</p>
+          ) : (
+            <div className="mt-1">
+              <ProgressRing
+                value={adherence.rate}
+                label="Adherence"
+                sub={`${adherence.completed} completed of ${adherence.eligible} due training days${adherence.partial ? ` · ${adherence.partial} partial` : ''}${adherence.skipped ? ` · ${adherence.skipped} skipped` : ''}${adherence.missed ? ` · ${adherence.missed} missed` : ''}`}
+              />
+            </div>
+          )}
+          {adherence.rate === null && (
+            <p className="text-sm text-[#172B29]/60">No due dates in this period.</p>
+          )}
         </Card>
       </div>
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <Card>
           <p className="text-sm font-semibold text-[#172B29]/60">This week</p>
-          <p className="text-2xl font-bold tabular-nums">{weekCompleted} workouts</p>
-          <p className="text-sm text-[#172B29]/60">{weekSets} working sets · {weekVolume.toLocaleString()} kg volume</p>
+          <p className="text-2xl font-bold tabular-nums"><AnimatedCounter value={weekCompleted} /> workouts</p>
+          <p className="text-sm text-[#172B29]/60"><AnimatedCounter value={weekSets} /> working sets · {weekVolume.toLocaleString()} kg volume</p>
         </Card>
         <Card>
           <p className="text-sm font-semibold text-[#172B29]/60">All time</p>
-          <p className="text-2xl font-bold tabular-nums">{state.sessions.filter((s) => s.status === 'completed').length} completed</p>
-          <p className="text-sm text-[#172B29]/60">{state.sessions.reduce((n, s) => n + countWorkingSets(s), 0)} working sets logged</p>
+          <p className="text-2xl font-bold tabular-nums"><AnimatedCounter value={state.sessions.filter((s) => s.status === 'completed').length} /> completed</p>
+          <p className="text-sm text-[#172B29]/60"><AnimatedCounter value={state.sessions.reduce((n, s) => n + countWorkingSets(s), 0)} /> working sets logged</p>
         </Card>
         <Card>
           <p className="text-sm font-semibold text-[#172B29]/60">Latest weight</p>
@@ -223,7 +231,10 @@ export default function ProgressPage() {
           <Btn onClick={addWeight} disabled={!weightInput}>Save weigh-in</Btn>
         </div>
         {weightEntries.length === 0 ? (
-          <p className="mt-3 text-sm text-[#172B29]/60">No weigh-ins in this range.</p>
+          <div className="mt-3">
+            <EmptyArt variant="progress" />
+            <p className="mt-2 text-center text-sm text-[#172B29]/60">No weigh-ins in this range.</p>
+          </div>
         ) : (
           <>
             <table className="mt-3 w-full text-sm">

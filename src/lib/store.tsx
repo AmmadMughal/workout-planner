@@ -40,6 +40,7 @@ function defaultProfile(email: string | null): Profile {
     mealReminderEnabled: false,
     quietStart: '22:00',
     quietEnd: '07:00',
+    theme: 'light',
   };
 }
 

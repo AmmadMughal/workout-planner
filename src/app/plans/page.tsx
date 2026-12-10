@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useStore, activePlan } from '@/lib/store';
 import { Btn, Card, Chip, PageTitle } from '@/components/ui';
+import { DayTabPills } from '@/components/DayTabPills';
 import { TEMPLATES } from '@/data/templates';
 import { templateFitMessage, templateFits } from '@/lib/domain';
 import { trainingDayCount } from '@/lib/types';
@@ -15,6 +16,7 @@ export default function PlansPage() {
   return (
     <div>
       <PageTitle title="Plan" sub="Your active plan, templates and custom plans. Days are fully dynamic — change any weekday in Edit schedule." />
+      <DayTabPills />
       <div className="mb-4 flex flex-wrap gap-2">
         <Link href="/plans/new"><Btn>Build a custom plan</Btn></Link>
         <Link href="/calendar"><Btn variant="secondary">Calendar</Btn></Link>

@@ -1,0 +1,126 @@
+import { Card } from './ui';
+
+/**
+ * Guidance that ships with the 6-day PPL template, written in our own words.
+ * Training rules and the sample nutrition note are general guidance and an
+ * example only — never a prescription.
+ */
+
+export function PplHeroStats() {
+  const stats = [
+    { value: '6', label: 'training days' },
+    { value: 'Fri', label: 'off — full rest' },
+    { value: '60–70', label: 'min per session' },
+    { value: '10,000', label: 'steps / day' },
+  ];
+  return (
+    <dl className="mb-4 flex flex-wrap gap-2" aria-label="Plan at a glance">
+      {stats.map((s) => (
+        <div
+          key={s.label}
+          className="animate-fade-up rounded-2xl border border-[#CBDAD2] bg-white px-4 py-3 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+        >
+          <dt className="sr-only">{s.label}</dt>
+          <dd className="text-2xl font-bold text-[#133632]">{s.value}</dd>
+          <dd className="text-[13px] font-semibold text-[#172B29]/60">{s.label}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const RULES = [
+  {
+    title: 'Add weight when you earn it',
+    body: 'When you hit the top of the rep range on every working set of an exercise, add the smallest step next time — about 2.5 kg on a barbell. If you miss reps, repeat the same load.',
+  },
+  {
+    title: 'Rest by lift size',
+    body: 'Take 2–3 minutes between heavy compound sets and 60–90 seconds between isolation sets. Rushing heavy sets costs reps; resting long on curls wastes time.',
+  },
+  {
+    title: 'Stop before failure',
+    body: 'Finish most working sets 1–2 reps short of failure. Grinding every set to the limit makes the next session worse, not better.',
+  },
+  {
+    title: 'Warm up every session',
+    body: 'Start with 5–10 minutes of easy movement, then a few lighter sets of the first lift before the working weight. Never open a session at full load.',
+  },
+  {
+    title: 'Keep cardio light',
+    body: 'A 20-minute easy walk and a 10,000-step day is enough while you build muscle. Hard conditioning on top of six lifting days just eats into recovery.',
+  },
+  {
+    title: 'Sleep 8 hours',
+    body: 'Muscle is built between sessions. Treat 8 hours of sleep as part of the plan, not a bonus — short sleep shows up as stalled lifts first.',
+  },
+  {
+    title: 'Check progress every 2 weeks',
+    body: 'Take progress photos every two weeks in the same light and pose, and compare them with your log. The scale and the mirror move on different schedules.',
+  },
+];
+
+export function TrainingRules() {
+  return (
+    <Card className="mb-4">
+      <h2 className="text-lg font-bold">Training rules</h2>
+      <p className="mt-1 text-sm text-[#172B29]/60">
+        Seven rules that make the plan work. Follow them for at least four weeks before changing anything.
+      </p>
+      <ol className="mt-3 space-y-3">
+        {RULES.map((r, i) => (
+          <li key={r.title} className="flex gap-3">
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#133632] text-sm font-bold text-[#C9F477]"
+            >
+              {i + 1}
+            </span>
+            <div>
+              <p className="font-bold">{r.title}</p>
+              <p className="text-sm text-[#172B29]/70">{r.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+}
+
+export function FuelItRight() {
+  return (
+    <Card className="mb-4">
+      <h2 className="text-lg font-bold">Fuel it right — an example, not a prescription</h2>
+      <p className="mt-1 text-sm text-[#172B29]/70">
+        This is one example day that fits the plan (about 1,650 kcal, 140–150 g protein). Adjust it to
+        your own body and goals — it is a starting point, not a diet plan.
+      </p>
+      <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-[#172B29]/80">
+        <li>
+          <strong>Protein first:</strong> aim for 140–150 g a day across your meals — eggs, daal, chicken,
+          yoghurt and roti all count.
+        </li>
+        <li>
+          <strong>Before heavy days:</strong> eat fruit 30–45 minutes before a Legs or Push session for
+          quick energy.
+        </li>
+        <li>
+          <strong>Lighter evenings:</strong> keep dinner carbs small — for example one small roti (about
+          40 g) with your daal or sabzi.
+        </li>
+        <li>
+          <strong>Lifts dropping?</strong> If your lifts fall for two weeks in a row, add about 120–150
+          kcal on Legs days instead of cutting food.
+        </li>
+        <li>
+          <strong>Aching joints?</strong> Take an easy week — lighter loads, same movements — and let your
+          joints catch up before pushing again.
+        </li>
+      </ul>
+      <p className="mt-3 text-sm">
+        Plan these meals in <a href="/meals" className="font-semibold text-[#133632] underline">Meals</a> —
+        the planner separates what you plan from what you actually eat.
+      </p>
+    </Card>
+  );
+}

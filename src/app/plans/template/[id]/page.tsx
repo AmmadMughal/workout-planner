@@ -8,6 +8,7 @@ import { getTemplate } from '@/data/templates';
 import { getExercise } from '@/data/exercises';
 import { sessionsForDayCount, templateFitMessage, templateFits } from '@/lib/domain';
 import { trainingDayCount } from '@/lib/types';
+import { PplHeroStats, TrainingRules, FuelItRight } from '@/components/PplGuide';
 
 export default function TemplatePreviewPage() {
   const params = useParams();
@@ -39,6 +40,7 @@ export default function TemplatePreviewPage() {
   return (
     <div>
       <PageTitle title={template.name} sub={template.description} />
+      {template.id === 'ppl-6d' && <PplHeroStats />}
       <div className="mb-4 flex flex-wrap gap-2">
         {fits ? <Chip tone="good">Fits your {daysOn} training days</Chip> : <Chip tone="warn">{msg}</Chip>}
         <Chip>{template.minDays === template.maxDays ? `${template.minDays} days/week` : `${template.minDays}–${template.maxDays} days/week`}</Chip>
@@ -49,8 +51,9 @@ export default function TemplatePreviewPage() {
         Equipment: {template.equipment.join(', ')} · Version {template.version} · {template.reviewer}
       </p>
       {fits ? (
-        <div className="mb-4">
+        <div className="mb-4 flex flex-wrap gap-2">
           <Btn onClick={activate}>Activate this plan</Btn>
+          <Link href="/visuals"><Btn variant="secondary">All Visuals — 3D gallery</Btn></Link>
         </div>
       ) : (
         <p className="mb-4 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">
@@ -66,14 +69,18 @@ export default function TemplatePreviewPage() {
               {day.exercises.map((pe) => {
                 const ex = getExercise(pe.exerciseSlug);
                 return (
-                  <li key={pe.id} className="flex items-center justify-between gap-2 border-b border-[#CBDAD2]/60 pb-2 text-sm last:border-0">
-                    <Link href={`/exercises/${pe.exerciseSlug}`} className="font-semibold text-[#133632] underline-offset-2 hover:underline">
-                      {ex?.name ?? pe.exerciseSlug}
-                    </Link>
-                    <span className="tabular-nums text-[#172B29]/70">
-                      {pe.workingSets} × {pe.repsMin}–{pe.repsMax}
-                      {pe.loadKg ? ` · ${pe.loadKg} kg${pe.loadBasis === 'per-hand' ? ' per hand' : ''}` : ''} · rest {pe.restSeconds}s
+                  <li key={pe.id} className="border-b border-[#CBDAD2]/60 pb-2 text-sm last:border-0">
+                    <span className="flex items-center justify-between gap-2">
+                      <Link href={`/exercises/${pe.exerciseSlug}`} className="font-semibold text-[#133632] underline-offset-2 hover:underline">
+                        {ex?.name ?? pe.exerciseSlug}
+                      </Link>
+                      <span className="tabular-nums text-[#172B29]/70">
+                        {pe.workingSets} × {pe.repsMin}–{pe.repsMax}
+                        {pe.durationSeconds ? ` (${pe.durationSeconds}s hold)` : ''}
+                        {pe.loadKg ? ` · ${pe.loadKg} kg${pe.loadBasis === 'per-hand' ? ' per hand' : ''}` : ''} · rest {pe.restSeconds}s
+                      </span>
                     </span>
+                    {pe.note && <p className="mt-1 text-sm italic text-[#172B29]/70">Tip: {pe.note}</p>}
                   </li>
                 );
               })}
@@ -81,6 +88,12 @@ export default function TemplatePreviewPage() {
           </Card>
         ))}
       </div>
+      {template.id === 'ppl-6d' && (
+        <>
+          <TrainingRules />
+          <FuelItRight />
+        </>
+      )}
       <p className="mt-4 text-sm text-[#172B29]/60">
         Activating creates a private copy — the template itself never changes, and your logged history keeps its original targets.
       </p>
