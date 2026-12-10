@@ -1,0 +1,155 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { Btn } from './ui';
+
+const TIMER_KEY = 'wp:rest-timer';
+
+/**
+ * Rest timer with a stored deadline, so it survives screen lock / sleep.
+ * State: { deadline: number (epoch ms), remainingMs: number, paused: bool, totalSeconds: number }
+ */
+export function RestTimer({ defaultSeconds = 90, onDone }: { defaultSeconds?: number; onDone?: () => void }) {
+  // Restore a persisted timer (stored deadline survives screen lock / sleep).
+  const [saved] = useState(() => {
+    try {
+      const raw = window.localStorage.getItem(TIMER_KEY);
+      return raw ? (JSON.parse(raw) as { deadline: number; remainingMs: number; paused: boolean }) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [deadline, setDeadline] = useState<number | null>(() =>
+    saved && !saved.paused && saved.deadline > Date.now() ? saved.deadline : null,
+  );
+  const [remainingMs, setRemainingMs] = useState(() =>
+    saved?.paused ? saved.remainingMs : defaultSeconds * 1000,
+  );
+  const [paused, setPaused] = useState(() => Boolean(saved?.paused));
+  const [running, setRunning] = useState(() =>
+    Boolean(saved && (saved.paused || saved.deadline > Date.now())),
+  );
+  const doneRef = useRef(false);
+
+  useEffect(() => {
+    if (!running || paused || deadline === null) return;
+    const tick = () => {
+      const left = deadline - Date.now();
+      setRemainingMs(Math.max(0, left));
+      if (left <= 0 && !doneRef.current) {
+        doneRef.current = true;
+        setRunning(false);
+        onDone?.();
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 250);
+    return () => window.clearInterval(id);
+  }, [running, paused, deadline, onDone]);
+
+  useEffect(() => {
+    if (!running) return;
+    try {
+      window.localStorage.setItem(
+        TIMER_KEY,
+        JSON.stringify({ deadline: deadline ?? Date.now() + remainingMs, remainingMs, paused }),
+      );
+    } catch {
+      // ignore
+    }
+  }, [running, deadline, remainingMs, paused]);
+
+  const start = (seconds: number) => {
+    doneRef.current = false;
+    // eslint-disable-next-line react-hooks/purity -- event handler, not render: stamping the deadline when the user starts the timer.
+    const dl = Date.now() + seconds * 1000;
+    setDeadline(dl);
+    setRemainingMs(seconds * 1000);
+    setPaused(false);
+    setRunning(true);
+  };
+
+  const pause = () => {
+    setRemainingMs(Math.max(0, (deadline ?? Date.now()) - Date.now()));
+    setPaused(true);
+  };
+
+  const resume = () => {
+    doneRef.current = false;
+    setDeadline(Date.now() + remainingMs);
+    setPaused(false);
+  };
+
+  const extend = (seconds: number) => {
+    if (paused) {
+      setRemainingMs((r) => r + seconds * 1000);
+    } else {
+      setDeadline((d) => (d ?? Date.now()) + seconds * 1000);
+    }
+  };
+
+  const dismiss = () => {
+    setRunning(false);
+    setDeadline(null);
+    setPaused(false);
+    setRemainingMs(defaultSeconds * 1000);
+    try {
+      window.localStorage.removeItem(TIMER_KEY);
+    } catch {
+      // ignore
+    }
+  };
+
+  const total = Math.ceil(remainingMs / 1000);
+  const mm = String(Math.floor(total / 60)).padStart(2, '0');
+  const ss = String(total % 60).padStart(2, '0');
+
+  if (!running) {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-semibold text-[#172B29]">Rest timer</span>
+        {[60, 90, 120, 180].map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => start(s)}
+            className="min-h-[44px] rounded-full border border-[#CBDAD2] bg-white px-3 text-sm font-semibold text-[#133632] hover:bg-[#C9F477]"
+          >
+            {s >= 60 ? `${s / 60} min` : `${s}s`}
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      role="timer"
+      aria-live="polite"
+      aria-label={`Rest timer, ${mm} minutes ${ss} seconds remaining${paused ? ', paused' : ''}`}
+      className="flex flex-wrap items-center gap-3 rounded-xl bg-[#133632] p-3 text-white"
+    >
+      <span className="text-2xl font-bold tabular-nums" aria-hidden="true">
+        {mm}:{ss}
+      </span>
+      <span className="text-sm">{paused ? 'Paused' : 'Rest — breathe, then go again.'}</span>
+      <div className="ml-auto flex gap-2">
+        {paused ? (
+          <Btn variant="secondary" onClick={resume} className="min-h-[40px] px-3 text-sm">
+            Resume
+          </Btn>
+        ) : (
+          <Btn variant="secondary" onClick={pause} className="min-h-[40px] px-3 text-sm">
+            Pause
+          </Btn>
+        )}
+        <Btn variant="secondary" onClick={() => extend(30)} className="min-h-[40px] px-3 text-sm">
+          +30s
+        </Btn>
+        <Btn variant="ghost" onClick={dismiss} className="min-h-[40px] px-3 text-sm !text-white">
+          Dismiss
+        </Btn>
+      </div>
+    </div>
+  );
+}
