@@ -70,6 +70,8 @@ export interface PlanTemplate {
   goalTags: string[];
   equipment: string[];
   durationMin: number;
+  /** Where this template trains: 'gym' (needs gym kit), 'home' (dumbbell / band / bodyweight only), or 'both'. Defaults to 'gym'. */
+  mode?: 'gym' | 'home' | 'both';
   /** Ordered session list. For adaptive templates, the first N are used for N training days. */
   sessions: PlanDay[];
   version: string;
@@ -219,7 +221,11 @@ export interface Profile {
   quietEnd: string; // HH:MM
   /** App colour theme. Light is the default; dark is the near-black + green reference look. */
   theme: 'light' | 'dark';
+  /** Where the user trains: 'gym' (full kit) or 'home' (dumbbell / band / bodyweight). Drives template, library and swap filtering. */
+  gymMode: 'gym' | 'home';
 }
+
+export type TrainingMode = 'gym' | 'home';
 
 export interface OnboardingData {
   step: number;

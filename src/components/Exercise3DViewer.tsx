@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type * as THREE from 'three';
-import type { Pattern } from '@/data/exercises';
+import type { Muscle, Pattern } from '@/data/exercises';
 import { motionSpecFor, poseFor, PHASE_END, PHASE_START } from '@/lib/motion3d';
 import { ExerciseFigure } from './ExerciseFigure';
 
@@ -66,6 +66,9 @@ export function Exercise3DViewer({
   showControls = true,
   compact = false,
   className = '',
+  primaryMuscles = [],
+  /** Render one frozen rep phase (0..1) instead of looping — used by the GIF render script. */
+  frozenPhase,
 }: {
   slug: string;
   pattern: Pattern;
@@ -75,6 +78,8 @@ export function Exercise3DViewer({
   showControls?: boolean;
   compact?: boolean;
   className?: string;
+  primaryMuscles?: Muscle[];
+  frozenPhase?: number;
 }) {
   const mountRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'static'>(() =>
@@ -93,6 +98,14 @@ export function Exercise3DViewer({
   );
   const [speed, setSpeed] = useState<number>(1);
   const [mode, setMode] = useState<'loop' | 'start' | 'end'>('loop');
+  const [highlight, setHighlight] = useState(false);
+  /** Per-part materials, so the muscle-highlight toggle can tint body parts. */
+  const materialsRef = useRef<{
+    torso: THREE.MeshStandardMaterial;
+    pelvis: THREE.MeshStandardMaterial;
+    arms: THREE.MeshStandardMaterial;
+    legs: THREE.MeshStandardMaterial;
+  } | null>(null);
 
   const stateRef = useRef({
     playing: true,
@@ -100,7 +113,7 @@ export function Exercise3DViewer({
     mode: 'loop' as 'loop' | 'start' | 'end',
     azimuth: 0.6,
     polar: 1.15,
-    distance: compact ? 3.0 : 2.7,
+    distance: compact ? 3.1 : 2.85,
     dragging: false,
     lastDragAt: 0,
   });
@@ -111,6 +124,57 @@ export function Exercise3DViewer({
     stateRef.current.speed = speed;
     stateRef.current.mode = mode;
   }, [playing, speed, mode]);
+
+  /** Tint the body parts that work the primary muscles lime when highlight is on. */
+  const applyHighlight = (on: boolean) => {
+    const mats = materialsRef.current;
+    if (!mats) return;
+    const base = 0x133632;
+    const lime = 0x8fbf3f;
+    const groups: Record<string, THREE.MeshStandardMaterial[]> = {
+      torso: [mats.torso, mats.pelvis],
+      arms: [mats.arms],
+      legs: [mats.legs, mats.pelvis],
+      pelvis: [mats.pelvis],
+    };
+    const forMuscle = (m: Muscle): THREE.MeshStandardMaterial[] => {
+      switch (m) {
+        case 'Chest':
+        case 'Lats':
+        case 'Upper back':
+        case 'Mid back':
+        case 'Lower back':
+        case 'Abs':
+        case 'Core':
+          return groups.torso;
+        case 'Glutes':
+          return groups.pelvis;
+        case 'Quads':
+        case 'Hamstrings':
+        case 'Calves':
+        case 'Hip abductors':
+        case 'Hip adductors':
+          return groups.legs;
+        default:
+          return groups.arms;
+      }
+    };
+    const lit = new Set<THREE.MeshStandardMaterial>();
+    if (on) {
+      for (const m of primaryMuscles) for (const mat of forMuscle(m)) lit.add(mat);
+    }
+    for (const mat of [mats.torso, mats.pelvis, mats.arms, mats.legs]) {
+      const isLit = lit.has(mat);
+      mat.color.setHex(isLit ? lime : base);
+      mat.emissive.setHex(isLit ? 0x3a5a12 : 0x000000);
+      mat.emissiveIntensity = isLit ? 0.55 : 0;
+    }
+  };
+
+  useEffect(() => {
+    applyHighlight(highlight);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [highlight]);
 
   const spec = motionSpecFor(slug, pattern);
 
@@ -154,13 +218,24 @@ export function Exercise3DViewer({
       joints.kneeR.rotation.x = pose.kneeR;
       // Props that follow the hands (barbell / kettlebell).
       if (joints.bar) {
-        const l = new THREE.Vector3();
-        const r = new THREE.Vector3();
-        joints.handL.getWorldPosition(l);
-        joints.handR.getWorldPosition(r);
-        joints.bar.position.copy(l).add(r).multiplyScalar(0.5);
-        joints.bar.rotation.z = Math.atan2(r.y - l.y, r.x - l.x);
-        joints.bar.rotation.x = baseRotX;
+        if (spec.variant === 'squat' && spec.prop === 'barbell') {
+          // Back squat: the bar rests across the shoulders, not in the hands.
+          const l = new THREE.Vector3();
+          const r = new THREE.Vector3();
+          joints.shoulderL.getWorldPosition(l);
+          joints.shoulderR.getWorldPosition(r);
+          const mid = l.add(r).multiplyScalar(0.5);
+          joints.bar.position.set(mid.x, mid.y + 0.03, mid.z - 0.06);
+          joints.bar.rotation.set(baseRotX + pose.torsoPitch, 0, 0);
+        } else {
+          const l = new THREE.Vector3();
+          const r = new THREE.Vector3();
+          joints.handL.getWorldPosition(l);
+          joints.handR.getWorldPosition(r);
+          joints.bar.position.copy(l).add(r).multiplyScalar(0.5);
+          joints.bar.rotation.z = Math.atan2(r.y - l.y, r.x - l.x);
+          joints.bar.rotation.x = baseRotX;
+        }
       }
       if (joints.bell) {
         const l = new THREE.Vector3();
@@ -197,6 +272,9 @@ export function Exercise3DViewer({
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      // Cinematic look: filmic tone mapping + soft shadows.
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
       const width = mount.clientWidth || 320;
       const height = mount.clientHeight || 288;
       renderer.setSize(width, height);
@@ -206,7 +284,7 @@ export function Exercise3DViewer({
       camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 50);
 
       scene.add(new THREE.HemisphereLight(0xffffff, 0x133632, 1.1));
-      const key = new THREE.DirectionalLight(0xffffff, 1.8);
+      const key = new THREE.DirectionalLight(0xffffff, 2.2);
       key.position.set(2.5, 4, 3);
       key.castShadow = true;
       key.shadow.mapSize.set(1024, 1024);
@@ -214,27 +292,46 @@ export function Exercise3DViewer({
       key.shadow.camera.right = 2;
       key.shadow.camera.top = 2;
       key.shadow.camera.bottom = -2;
+      key.shadow.radius = 4;
       scene.add(key);
       const fill = new THREE.DirectionalLight(0xc9f477, 0.5);
       fill.position.set(-3, 2, -2);
       scene.add(fill);
+      // Green rim light from behind — separates the figure from the dark backdrop.
+      const rim = new THREE.DirectionalLight(0x9be15d, 1.1);
+      rim.position.set(-1.5, 3, -3.5);
+      scene.add(rim);
 
       // Floor: soft disc + grid.
       const floor = new THREE.Mesh(
-        new THREE.CircleGeometry(1.7, 48),
+        new THREE.CircleGeometry(1.15, 48),
         new THREE.MeshStandardMaterial({ color: 0xeaf3ec, roughness: 1 }),
       );
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       scene.add(floor);
-      const grid = new THREE.GridHelper(3.2, 12, 0xcbdad2, 0xdfece2);
+      const grid = new THREE.GridHelper(2.4, 12, 0xcbdad2, 0xdfece2);
       grid.position.y = 0.002;
       const gridMat = grid.material as THREE.Material;
       gridMat.transparent = true;
       gridMat.opacity = 0.55;
       scene.add(grid);
+      // Soft contact shadow under the figure (fake ambient occlusion).
+      const contact = new THREE.Mesh(
+        new THREE.CircleGeometry(0.55, 32),
+        new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false }),
+      );
+      contact.rotation.x = -Math.PI / 2;
+      contact.position.y = 0.004;
+      scene.add(contact);
 
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x133632, roughness: 0.55, metalness: 0.05 });
+      const makeBodyMat = () =>
+        new THREE.MeshStandardMaterial({ color: 0x133632, roughness: 0.55, metalness: 0.05 });
+      const torsoMat = makeBodyMat();
+      const pelvisMat = makeBodyMat();
+      const armMat = makeBodyMat();
+      const legMat = makeBodyMat();
+      materialsRef.current = { torso: torsoMat, pelvis: pelvisMat, arms: armMat, legs: legMat };
       const darkMat = new THREE.MeshStandardMaterial({ color: 0x0e2a27, roughness: 0.6, metalness: 0.05 });
       const accentMat = new THREE.MeshStandardMaterial({ color: 0xc9f477, roughness: 0.4, metalness: 0.15 });
       const steelMat = new THREE.MeshStandardMaterial({ color: 0x8fa8a0, roughness: 0.35, metalness: 0.6 });
@@ -246,7 +343,7 @@ export function Exercise3DViewer({
       const hips = new THREE.Group();
       hips.position.y = 0;
       root.add(hips);
-      const pelvis = capsule(THREE, bodyMat, 0.13, 0.1);
+      const pelvis = capsule(THREE, pelvisMat, 0.13, 0.1);
       pelvis.rotation.z = Math.PI / 2;
       pelvis.scale.set(1, 1, 0.8);
       hips.add(pelvis);
@@ -254,7 +351,7 @@ export function Exercise3DViewer({
       const torso = new THREE.Group();
       torso.position.y = 0.06;
       hips.add(torso);
-      const chest = capsule(THREE, bodyMat, 0.15, 0.3);
+      const chest = capsule(THREE, torsoMat, 0.15, 0.3);
       chest.position.y = 0.26;
       torso.add(chest);
       const head = new THREE.Group();
@@ -273,12 +370,12 @@ export function Exercise3DViewer({
         const shoulder = new THREE.Group();
         shoulder.position.set(0.19 * side, 0.44, 0);
         torso.add(shoulder);
-        const upper = limb(THREE, bodyMat, 0.055, 0.26);
+        const upper = limb(THREE, armMat, 0.055, 0.26);
         shoulder.add(upper.pivot);
         const elbow = new THREE.Group();
         elbow.position.y = -0.26;
         upper.pivot.add(elbow);
-        const fore = limb(THREE, bodyMat, 0.048, 0.24);
+        const fore = limb(THREE, armMat, 0.048, 0.24);
         elbow.add(fore.pivot);
         const hand = new THREE.Group();
         hand.position.y = -0.26;
@@ -296,12 +393,12 @@ export function Exercise3DViewer({
         const hip = new THREE.Group();
         hip.position.set(0.09 * side, -0.02, 0);
         hips.add(hip);
-        const thigh = limb(THREE, bodyMat, 0.075, 0.4);
+        const thigh = limb(THREE, legMat, 0.075, 0.4);
         hip.add(thigh.pivot);
         const knee = new THREE.Group();
         knee.position.y = -0.4;
         thigh.pivot.add(knee);
-        const shin = limb(THREE, bodyMat, 0.06, 0.4);
+        const shin = limb(THREE, legMat, 0.06, 0.4);
         knee.add(shin.pivot);
         const foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.22), darkMat);
         foot.position.set(0, -0.42, 0.05);
@@ -439,6 +536,18 @@ export function Exercise3DViewer({
       });
       resizeObserver.observe(mount);
 
+      const renderFrame = () => {
+        if (!renderer || !scene || !camera) return;
+        const s = stateRef.current;
+        const target = new THREE.Vector3(0, 0.65, 0);
+        camera.position.set(
+          target.x + s.distance * Math.sin(s.polar) * Math.sin(s.azimuth),
+          target.y + s.distance * Math.cos(s.polar),
+          target.z + s.distance * Math.sin(s.polar) * Math.cos(s.azimuth),
+        );
+        camera.lookAt(target);
+        renderer.render(scene, camera);
+      };
       const tick = (now: number) => {
         if (cancelled || !renderer || !scene || !camera) return;
         const dt = Math.min(0.05, (now - clock.last) / 1000);
@@ -456,20 +565,18 @@ export function Exercise3DViewer({
           s.azimuth += dt * 0.12;
         }
         applyPose(THREE, clock.phase);
-        const target = new THREE.Vector3(0, 0.8, 0);
-        camera.position.set(
-          target.x + s.distance * Math.sin(s.polar) * Math.sin(s.azimuth),
-          target.y + s.distance * Math.cos(s.polar),
-          target.z + s.distance * Math.sin(s.polar) * Math.cos(s.azimuth),
-        );
-        camera.lookAt(target);
-        renderer.render(scene, camera);
+        renderFrame();
         raf = requestAnimationFrame(tick);
       };
       clock.last = performance.now();
-      applyPose(THREE, 0);
+      applyPose(THREE, frozenPhase ?? 0);
       setStatus('ready');
-      raf = requestAnimationFrame(tick);
+      if (frozenPhase !== undefined) {
+        // Single frozen frame for the GIF render script — no loop, no auto-rotate.
+        renderFrame();
+      } else {
+        raf = requestAnimationFrame(tick);
+      }
 
       return () => {
         mount.removeEventListener('pointerdown', onPointerDown);
@@ -499,7 +606,7 @@ export function Exercise3DViewer({
       camera = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
+  }, [slug, frozenPhase]);
 
   const cycleSpeed = () => {
     const idx = SPEEDS.indexOf(speed as (typeof SPEEDS)[number]);
@@ -532,9 +639,11 @@ export function Exercise3DViewer({
         {status === 'loading' && (
           <div className="skeleton absolute inset-0" aria-hidden="true" />
         )}
-        <span className="absolute left-2 top-2 rounded-full bg-[#C9F477] px-2.5 py-1 text-xs font-bold text-[#133632]">
-          3D demo · {spec.label}
-        </span>
+        {frozenPhase === undefined && (
+          <span className="absolute left-2 top-2 rounded-full bg-[#C9F477] px-2.5 py-1 text-xs font-bold text-[#133632]">
+            3D demo · {spec.label}
+          </span>
+        )}
         {showControls && (
           <div className="absolute bottom-2 left-2 right-2 flex flex-wrap items-center gap-1.5">
             <button
@@ -553,6 +662,19 @@ export function Exercise3DViewer({
             >
               {speed}×
             </button>
+            {primaryMuscles.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setHighlight((v) => !v)}
+                aria-pressed={highlight}
+                aria-label="Highlight the muscles this exercise works"
+                className={`flex min-h-[44px] items-center justify-center rounded-xl px-3 text-sm font-bold ${
+                  highlight ? 'bg-[#C9F477] text-[#133632]' : 'bg-white/90 text-[#133632]'
+                }`}
+              >
+                ◆ Muscles
+              </button>
+            )}
             <div className="flex rounded-xl bg-white/90 p-0.5" role="group" aria-label="Pose">
               {(['loop', 'start', 'end'] as const).map((m) => (
                 <button

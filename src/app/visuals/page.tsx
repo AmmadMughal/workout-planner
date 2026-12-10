@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { getTemplate } from '@/data/templates';
 import { getExercise } from '@/data/exercises';
 import type { Exercise } from '@/data/exercises';
+import { MuscleBodyMap } from '@/components/MuscleBodyMap';
 import { ExerciseFigure } from '@/components/ExerciseFigure';
 import { Btn, Card, PageTitle } from '@/components/ui';
 
@@ -82,6 +83,9 @@ export default function VisualsPage() {
               Open {selected.name} — do&apos;s, don&apos;ts and cues
             </Link>
           </p>
+          <div className="mt-3 [&_svg]:h-32">
+            <MuscleBodyMap primaryMuscles={selected.primaryMuscles} secondaryMuscles={selected.secondaryMuscles} />
+          </div>
         </Card>
       )}
 

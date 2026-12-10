@@ -19,6 +19,10 @@ import {
   uid,
 } from '@/lib/domain';
 import { getExercise, searchExercises } from '@/data/exercises';
+import { gifPathFor } from '@/lib/exerciseDetail';
+import { photoPathFor } from '@/data/exercisePhotos';
+import { MuscleBodyMap } from '@/components/MuscleBodyMap';
+import Image from 'next/image';
 import type { WorkoutSession, WorkoutSet } from '@/lib/types';
 
 // 3D viewer is client-only and lazy — Three.js never ships on other pages.
@@ -389,19 +393,43 @@ export default function WorkoutPage() {
               <button
                 type="button"
                 onClick={() => setActiveExercise(open && activeExercise ? null : sex.id)}
-                className="flex w-full items-center justify-between gap-2 text-left"
+                className="flex w-full items-center gap-3 text-left"
                 aria-expanded={open}
               >
-                <span>
-                  <span className="text-lg font-bold">{ex.name}</span>
-                  <span className="block text-sm text-[#172B29]/60">
-                    Target {sex.target.workingSets} × {sex.target.repsMin}–{sex.target.repsMax}
-                    {sex.target.loadKg ? ` · ${sex.target.loadKg} kg${sex.target.loadBasis === 'per-hand' ? ' per hand' : ''}` : ''}
+                <span className="relative h-16 w-[4.5rem] shrink-0 overflow-hidden rounded-lg bg-[#e6efe9]">
+                  {photoPathFor(ex.slug) ? (
+                    <Image src={photoPathFor(ex.slug)!} alt={`${ex.name} — photo`} fill sizes="72px" className="object-cover" loading="lazy" />
+                  ) : gifPathFor(ex.slug) ? (
+                    <Image src={gifPathFor(ex.slug)!} alt={`${ex.name} — animated demo`} fill sizes="72px" className="object-cover" loading="lazy" />
+                  ) : (
+                    <span className="block h-full w-full p-1 [&_svg]:h-full [&_svg]:w-auto [&_figcaption]:hidden">
+                      <MuscleBodyMap primaryMuscles={ex.primaryMuscles} secondaryMuscles={ex.secondaryMuscles} views="front" bare />
+                    </span>
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-lg font-bold leading-tight">{ex.name}</span>
+                  <span className="mt-1 flex flex-wrap gap-1.5">
+                    {ex.primaryMuscles.map((m) => (
+                      <span key={m} className="rounded-full bg-[#e5484d]/10 px-2 py-0.5 text-xs font-semibold text-[#b91c1c]">{m}</span>
+                    ))}
+                    {ex.secondaryMuscles.slice(0, 2).map((m) => (
+                      <span key={m} className="rounded-full bg-[#22c55e]/10 px-2 py-0.5 text-xs font-semibold text-[#15803d]">{m}</span>
+                    ))}
+                  </span>
+                  <span className="mt-1 block text-sm text-[#172B29]/70">
+                    <strong className="text-base tabular-nums text-[#172B29]">Target {sex.target.workingSets} × {sex.target.repsMin}–{sex.target.repsMax}</strong>
+                    {sex.target.loadKg ? (
+                      <span className="tabular-nums">{' · '}<strong className="text-base text-[#172B29]">{sex.target.loadKg} kg</strong>{sex.target.loadBasis === 'per-hand' ? ' per hand' : ''}</span>
+                    ) : (
+                      ''
+                    )}
                     {sex.target.restSeconds ? ` · rest ${sex.target.restSeconds}s` : ''}
                     {sex.state === 'substituted' ? ' · substituted' : ''}
+                    {sex.sets.length > 0 ? ` · ${sex.sets.length} set${sex.sets.length === 1 ? '' : 's'} logged` : ''}
                   </span>
                 </span>
-                <span aria-hidden="true" className="text-xl">{open ? '▾' : '▸'}</span>
+                <span aria-hidden="true" className="shrink-0 text-xl">{open ? '▾' : '▸'}</span>
               </button>
 
               {open && (
@@ -409,6 +437,11 @@ export default function WorkoutPage() {
                   <details>
                     <summary className="cursor-pointer text-sm font-semibold text-[#133632]">View technique</summary>
                     <div className="mt-2">
+                      {photoPathFor(ex.slug) && (
+                        <div className="relative mb-2 h-44 overflow-hidden rounded-xl">
+                          <Image src={photoPathFor(ex.slug)!} alt={`${ex.name} — photo still`} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" loading="lazy" />
+                        </div>
+                      )}
                       <Exercise3DViewer
                         slug={ex.slug}
                         pattern={ex.pattern}
@@ -424,6 +457,9 @@ export default function WorkoutPage() {
                       <div className="mt-2">
                         <TopDonts donts={ex.donts} limit={2} />
                       </div>
+                      <p className="mt-2 text-sm">
+                        <Link href={`/exercises/${ex.slug}`} className="font-semibold text-[#133632] underline">Open the full technique page — GIF, 3D demo and muscle diagram</Link>
+                      </p>
                     </div>
                   </details>
 

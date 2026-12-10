@@ -20,10 +20,10 @@ export function Btn({
   const base =
     'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-base font-semibold transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0';
   const styles = {
-    primary: 'bg-[#133632] text-white hover:bg-[#0e2a27]',
-    secondary: 'bg-white text-[#133632] border border-[#CBDAD2] hover:bg-[#F7FAF7]',
-    ghost: 'bg-transparent text-[#133632] hover:bg-[#e6efe9]',
-    danger: 'bg-white text-red-800 border border-red-300 hover:bg-red-50',
+    primary: 'btn-primary',
+    secondary: 'btn-secondary',
+    ghost: 'btn-ghost',
+    danger: 'btn-danger',
   } as const;
   return (
     <button
@@ -52,11 +52,11 @@ export function Chip({
   tone?: 'default' | 'good' | 'warn' | 'bad' | 'accent';
 }) {
   const tones = {
-    default: 'bg-[#e6efe9] text-[#172B29]',
-    good: 'bg-[#C9F477] text-[#133632]',
-    warn: 'bg-amber-100 text-amber-900',
-    bad: 'bg-red-100 text-red-900',
-    accent: 'bg-[#133632] text-white',
+    default: 'chip-default',
+    good: 'chip-good',
+    warn: 'chip-warn',
+    bad: 'chip-bad',
+    accent: 'chip-accent',
   } as const;
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[13px] font-semibold ${tones[tone]}`}>

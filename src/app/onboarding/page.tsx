@@ -6,7 +6,7 @@ import { useStore, planFromTemplate } from '@/lib/store';
 import { Btn, Card, Chip, Field, PageTitle, inputCls } from '@/components/ui';
 import { DayTypePicker } from '@/components/DayTypePicker';
 import { BMI_DISCLAIMER, bmiCategory, cmToFtIn, computeBMI, ftInToCm, kgToLb, lbToKg, templateFitMessage, templateFits } from '@/lib/domain';
-import { TEMPLATES } from '@/data/templates';
+import { templatesForMode } from '@/data/templates';
 import type { WeekdayMap } from '@/lib/types';
 import { defaultWeekdayMap, trainingDayCount } from '@/lib/types';
 
@@ -59,7 +59,7 @@ export default function OnboardingPage() {
 
   const fitted = useMemo(
     () =>
-      TEMPLATES.map((t) => ({
+      templatesForMode(gymMode === 'home' ? 'home' : 'gym').map((t) => ({
         template: t,
         fits: templateFits(t, daysOn),
         message: templateFitMessage(t, daysOn),
@@ -279,7 +279,8 @@ export default function OnboardingPage() {
             <Btn
               disabled={!experience || !gymMode}
               onClick={() => {
-                save({ experience, gymMode, equipment, durationMin: duration });
+                if (!gymMode) return;
+                save({ experience, gymMode, equipment, durationMin: duration }, { gymMode });
                 next();
               }}
             >

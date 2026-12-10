@@ -40,7 +40,8 @@ function defaultProfile(email: string | null): Profile {
     mealReminderEnabled: false,
     quietStart: '22:00',
     quietEnd: '07:00',
-    theme: 'light',
+    theme: 'dark',
+    gymMode: 'gym',
   };
 }
 
@@ -302,10 +303,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [accountId, setAccountId] = useState<string>(() =>
     typeof window === 'undefined' ? 'demo' : getCurrentAccountId(),
   );
-  const [state, setState] = useState<AppState | null>(() => {
-    if (typeof window === 'undefined') return null;
-    return loadState(getCurrentAccountId());
-  });
+  // State starts null on BOTH server and first client render so hydration
+  // matches; the stored state is loaded in an effect after mount.
+  const [state, setState] = useState<AppState | null>(null);
+
+  useEffect(() => {
+    // Hydration-safe: stored state loads only after mount so the first
+    // client render matches SSR (state null). One extra render is intended.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setState(loadState(getCurrentAccountId()));
+  }, []);
 
   useEffect(() => {
     if (!state) return;

@@ -29,7 +29,7 @@ export function DayTabPills({ viewDate }: { viewDate?: string }) {
   if (!plan || ordered.length === 0) return null;
 
   return (
-    <nav aria-label="Days of the week" className="sticky top-0 z-30 -mx-4 mb-4 overflow-x-auto bg-[#F7FAF7]/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
+    <nav aria-label="Days of the week" className="sticky top-0 z-30 -mx-4 mb-4 overflow-x-auto bg-[#F7FAF7]/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 [.theme-dark_&]:bg-[#0a0a0a]/95">
       <ul className="flex gap-1.5">
         {ordered.map((d) => {
           const active = d.date === current;

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useStore, planFromTemplate } from '@/lib/store';
 import { Btn, Card, Field, PageTitle, inputCls } from '@/components/ui';
 import { DayTypePicker } from '@/components/DayTypePicker';
-import { TEMPLATES } from '@/data/templates';
+import { templatesForMode } from '@/data/templates';
 import type { WeekdayMap } from '@/lib/types';
 import { defaultWeekdayMap, trainingDayCount } from '@/lib/types';
 import { templateFits } from '@/lib/domain';
@@ -53,7 +53,7 @@ export default function NewPlanPage() {
         <Field label="Start from">
           <select value={cloneId} onChange={(e) => setCloneId(e.target.value)} className={inputCls}>
             <option value="blank">Blank plan — add sessions yourself</option>
-            {TEMPLATES.map((t) => (
+            {templatesForMode(state.profile.gymMode).map((t) => (
               <option key={t.id} value={t.id}>
                 Clone: {t.name} {templateFits(t, daysOn) ? '' : '(does not fit your days)'}
               </option>

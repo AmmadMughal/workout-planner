@@ -79,6 +79,13 @@ describe('3D motion variants', () => {
     expect(generic.map((g) => g.slug)).toEqual([]);
   });
 
+  it('per-exercise props match the real equipment', () => {
+    // A back squat carries a barbell across the shoulders; a leg press has no hand prop.
+    expect(motionSpecFor('barbell-squat', 'Legs').prop).toBe('barbell');
+    expect(motionSpecFor('leg-press', 'Legs').prop).toBe('none');
+    expect(motionSpecFor('dumbbell-row', 'Back').prop).toBe('dumbbell');
+  });
+
   it('has the canonical 6-day PPL template matching the reference', () => {
     const ppl = getTemplate('ppl-6d');
     expect(ppl).toBeDefined();

@@ -1,8 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useStore, activePlan } from '@/lib/store';
 import { Btn, Card, Chip, PageTitle } from '@/components/ui';
+import { SessionCard, sessionImage } from '@/components/SessionCard';
+import { ExerciseRow } from '@/components/ExerciseRow';
 import { WeekStrip } from '@/components/WeekStrip';
 import { deriveWeekSchedule, todayISO, weekStartISO } from '@/lib/domain';
 import { getExercise } from '@/data/exercises';
@@ -56,44 +59,43 @@ export default function DemoPage() {
       </Card>
 
       {todaySession && (
-        <Card className="mb-4">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h2 className="text-lg font-bold">{todaySession.label}</h2>
-              <p className="text-sm text-[#172B29]/70">Chest · Shoulders · Triceps</p>
-            </div>
-            <Chip tone="accent">Target</Chip>
-          </div>
-          <ul className="mt-3 space-y-2">
-            {todaySession.exercises.map((pe) => {
-              const ex = getExercise(pe.exerciseSlug);
-              return (
-                <li key={pe.id} className="flex items-center justify-between gap-2 border-b border-[#CBDAD2]/60 pb-2 last:border-0">
-                  <Link href={`/exercises/${pe.exerciseSlug}`} className="font-semibold text-[#133632] underline-offset-2 hover:underline">
-                    {ex?.name ?? pe.exerciseSlug}
-                  </Link>
-                  <span className="text-sm tabular-nums text-[#172B29]/70">
-                    {pe.workingSets} × {pe.repsMin}–{pe.repsMax}
-                    {pe.loadKg ? ` · ${pe.loadKg} kg${pe.loadBasis === 'per-hand' ? ' per hand' : ''}` : ''}
-                  </span>
-                </li>
-              );
-            })}
+        <SessionCard
+          title={todaySession.label}
+          image={sessionImage(todaySession.label)}
+          imageAlt={`${todaySession.label} — training photo`}
+          status="target"
+          stats={[
+            { label: 'Exercises', value: String(todaySession.exercises.length) },
+            { label: 'Working sets', value: String(todaySession.exercises.reduce((n, pe) => n + pe.workingSets, 0)) },
+            { label: 'Approx', value: `${Math.round(todaySession.exercises.length * 9)} min` },
+          ]}
+          primaries={[...new Set(todaySession.exercises.flatMap((pe) => getExercise(pe.exerciseSlug)?.primaryMuscles ?? []))]}
+          secondaries={[...new Set(todaySession.exercises.flatMap((pe) => getExercise(pe.exerciseSlug)?.secondaryMuscles ?? []))]}
+          actions={
+            <>
+              <Link href="/today">
+                <Btn>Open Today and start the workout</Btn>
+              </Link>
+              <Link href="/plans">
+                <Btn variant="secondary">See all plans</Btn>
+              </Link>
+            </>
+          }
+        >
+          <ul className="space-y-2">
+            {todaySession.exercises.map((pe) => (
+              <ExerciseRow key={pe.id} slug={pe.exerciseSlug} target={pe} />
+            ))}
           </ul>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/today">
-              <Btn>Open Today and start the workout</Btn>
-            </Link>
-            <Link href="/plans">
-              <Btn variant="secondary">See all plans</Btn>
-            </Link>
-          </div>
-        </Card>
+        </SessionCard>
       )}
 
       <Card className="mb-4">
         <h2 className="text-lg font-bold">What the demo includes</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-[#172B29]/80">
+        <div className="relative mt-3 h-44 overflow-hidden rounded-xl">
+          <Image src="/meal-healthy.jpg" alt="Healthy high-protein meal bowl from the demo meal week" fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
+        </div>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-[#172B29]/80">
           <li>A full PPL week with targets, plus 2 weeks of logged sets and a skipped day.</li>
           <li>Progression demo: dumbbell bench press hit the top of its rep range twice — see the suggestion on Progress.</li>
           <li>A starter meal week with South Asian recipes, and a weight log with 7-day averages.</li>

@@ -15,7 +15,10 @@ seeing progress over time. Built from the v1.0 build specification (10 Dec 2026)
   mistakes and alternatives, plus per-exercise **Do's and Don'ts** (4 each) and a
   real-time **3D animated figure** (see below).
 - **Plans** (`/plans`) — Full Body 2–3d, Upper/Lower 4d, PPL 3d, PPL 6d (A/B),
-  Muscle-group split 3–5d, Home Bodyweight 2–3d, plus a custom plan builder with
+  Muscle-group split 3–5d, Home Bodyweight 2–3d, Full Body Home 2–3d
+  (dumbbell + band) and PPL 6-day Home (same 6 days as the gym PPL with a
+  home-friendly swap for every barbell/cable/machine exercise), plus a custom
+  plan builder with
   draft autosave and explicit publish. The **PPL 6-day template is seeded with the
   exact reference schedule** (Push A / Pull A / Legs A / Push B / Pull B / Legs B,
   Sat–Thu, Friday rest, 60–70 min sessions, 10,000 steps/day) with per-exercise
@@ -52,21 +55,129 @@ seeing progress over time. Built from the v1.0 build specification (10 Dec 2026)
   explicitly chosen rest day), skip with reason, pause windows, missed/partial handling.
 - **Settings + Privacy** (`/settings`, `/settings/privacy`) — units, timezone, week
   start, reminder prefs with quiet hours, JSON + CSV export, delete all data, and a
-  **theme toggle** (Light, the default, or Dark — near-black `#0a0a0a` with a bright
-  green `#22c55e` accent, inspired by the reference PPL site).
+  **theme toggle** (Dark is the default — near-black `#0a0a0a` with a bright
+  green `#22c55e` accent, inspired by the reference PPL site — or Light).
 - **All Visuals** (`/visuals`) — the PPL exercises grouped Push / Pull / Legs as
-  SVG thumbnails; tapping a card mounts a single 3D viewer. Linked from the
-  exercise library and the PPL template page. A sticky day-tab pill row (Sat–Fri)
-  sits on Today and Plan for quick day jumps.
+  photo/GIF thumbnails; tapping a card mounts a single 3D viewer with the
+  red/green muscle diagram beside it. Linked from the exercise library and the
+  PPL template page. A sticky day-tab pill row (Sat–Fri) sits on Today and Plan
+  for quick day jumps.
+- **Exercise detail pages** (`/exercises/[slug]`) — FitnessProgrammer-style layout:
+  animated GIF or 3D demo at the top, Overview, numbered How to Perform steps,
+  Tips for Proper Form, Do's and Don'ts, Common Mistakes with why each matters,
+  Benefits, Beginner / Hypertrophy / Strength routine variants, Muscles Worked
+  with photos and grouped roles (Target, Synergists, Dynamic Stabilizers,
+  Stabilizers, Antagonist Stabilizers), FAQs, and related exercises.
+
+## Photos, muscle diagrams and real animated GIFs
+
+- **Hero photo** (`public/hero.jpg`) — a generated photo-style image of an
+  athlete squatting in a dark gym with deep-green accent light, used as the
+  landing hero background under a dark gradient so the headline stays readable.
+  Supporting photos (`gym-dumbbells.jpg`, `gym-stretch.jpg`, `meal-healthy.jpg`)
+  illustrate the landing feature cards and the demo page.
+- **Real exercise photos** (`public/photos/<slug>.jpg`, 37 files, 2.3 MB) —
+  photorealistic generated stills, one per PPL exercise (all 41 slots / 37
+  unique slugs), showing a person performing the movement with correct form.
+  `src/data/exercisePhotos.ts` (`PHOTO_SLUGS` + `photoPathFor`) is the source of
+  truth — a photo is only referenced when its file exists (tested). The detail
+  page shows the photo above the GIF/3D demo, and exercise rows use it as the
+  thumbnail (photo > GIF > mini muscle diagram). The other 43 exercises use the
+  live 3D demo only, until their photos are generated. All photos are
+  640 px wide, JPEG quality 74, each under 150 KB.
+- **Muscle diagrams** (`src/components/MuscleBodyMap.tsx`, geometry in
+  `src/lib/muscleDiagram.ts`) — front and back body silhouettes as clean vector
+  diagrams: primary/target muscle in vivid red (`#e5484d`), secondary muscles in
+  green (`#22c55e`), everything else flat grey. The detail page's Muscles Worked
+  section shows the diagram with a grouped list (Target, Synergists, Dynamic
+  Stabilizers, Stabilizers, Antagonist Stabilizers — derived per exercise in
+  `src/lib/exerciseDetail.ts`, with hand-checked overrides for 14 exercises).
+  An earlier set of 12 generated muscle photos was cut and replaced by these
+  diagrams. Tests assert the diagram covers every muscle in the library.
+- **Real animated GIFs** (`public/gifs/<slug>.gif`) — rendered from the live 3D
+  viewer by `scripts/render-gifs.mjs`: headless Chromium (Playwright, SwiftShader
+  WebGL) opens each PPL exercise page with `?frame=<phase>`, screenshots the
+  WebGL canvas 12 times per rep, and encodes a looping GIF with gifenc. The
+  detail page shows the GIF as the hero visual when one exists, with the
+  interactive 3D viewer underneath. Rendered slugs are listed in
+  `RENDERED_GIF_SLUGS` in `src/lib/exerciseDetail.ts` (updated by the script).
+  Run it with `node scripts/render-gifs.mjs` (needs `playwright` +
+  `npx playwright install chromium`, plus `pngjs` + `gifenc`). The script
+  serves the production build on a random port, opens each page at desktop
+  width (900 px) with `?frame=<phase>`, waits for the frozen viewer (controls
+  unmounted), hides the app shell, and screenshots only the WebGL canvas — an
+  earlier run shot the canvas bounding box at mobile width and baked the
+  viewer controls and the bottom nav into the GIFs, so the script now guards
+  against both. GIFs are resized to 360 px wide after rendering (~3.0 MB for
+  all 37). An earlier attempt at native headless-GL (`gl` npm package) failed
+  to build in this environment (node-gyp, no X11/OSMesa) — see the script header.
+- **3D viewer realism.** ACES filmic tone mapping, a green rim light, a soft
+  contact shadow under the figure, and a **Muscles highlight toggle** that tints
+  the body parts an exercise works in lime green. The viewer also supports a
+  frozen rep phase (`frozenPhase` prop / `?frame=` URL param) for GIF capture.
+
+## Home / Gym mode
+
+- **Gym / Home toggle** (`src/components/ModeToggle.tsx`) on onboarding, Today
+  and the plan builder. Switching mode re-filters templates, the exercise
+  library and plan-builder search. Home mode hides every barbell / cable /
+  machine / pull-up-bar-only exercise; Gym mode keeps all 80.
+- **Home PPL** (`ppl-6d-home`) is derived from the gym PPL at load time: same
+  6 days, labels, sets/reps/rest, with a home-friendly swap for every exercise
+  (dumbbell, band or bodyweight, from the library's alternatives data). Every
+  PPL exercise has a home alternative (tested). **Full Body Home**
+  (`home-full-body`, 2–3 days, dumbbell + band) joins the existing Home
+  Bodyweight template. The library has a "Home friendly — no barbell, cable or
+  machine" equipment filter that actually filters. Each exercise page shows the
+  Gym version and the Home alternative side by side ("Do it at home: …").
+
+## Colour system
+
+One palette, combined from the reference sites — no invented colours. Dark is
+the default and the most polished theme; light stays clean and consistent.
+- Dark: background `#0a0a0a`, cards `#171717`, borders `#2a2a2a`, text `#f5f5f5`,
+  muted `#a3a3a3`. Light: background `#F7FAF7`, text `#172B29`, primary `#133632`.
+- Accent green `#22c55e`, used boldly but sparingly (primary CTAs, active tabs,
+  key numbers, progress). Lime emphasis `#C9F477` (same green family) for
+  hero accents and the "View plan" pills. Blue `#3b82f6` is the secondary accent;
+  amber `#f59e0b` marks warnings.
+- Muscle diagrams: primary red `#e5484d`, secondary green `#22c55e`, inactive
+  grey `#9aa1af` — readable on dark cards. Tokens live in `src/app/globals.css`
+  (`@theme` + `.theme-dark` overrides); buttons/chips use the semantic
+  `.btn-primary/.btn-secondary/.btn-ghost/.btn-danger` and
+  `.chip-good/.chip-warn/.chip-bad/.chip-accent/.chip-default` classes.
+
+## Shared session / exercise components
+
+- **`ExerciseRow`** (`src/components/ExerciseRow.tsx`) — one shared row used in
+  every context (Today, plan pages, template pages, workout logger, library):
+  photo/GIF/diagram thumbnail, muscle chips (red primary / green secondary),
+  big sets × reps + load numbers, previous load, rest, sets-progress bar, and a
+  "View technique" button opening the 3D demo + muscle diagram.
+- **`SessionCard`** (`src/components/SessionCard.tsx`) — photo header, 3-stat
+  strip (exercises / working sets / approx minutes), sets progress, optional
+  "Muscles today" front/back diagram, and the exercise rows.
+- **Landing** (`src/app/page.tsx`) — full-bleed photo hero with an oversized
+  headline, a scrolling marquee strip ("Train every day • Push • Pull • Legs • …"),
+  big photography cards for the plan family, feature cards, "How it works", and
+  the shared footer. The exercise detail page follows the FitnessProgrammer-style
+  layout (GIF/photo + 3D demo, Overview, numbered How to Perform, Tips, Do's and
+  Don'ts, Common Mistakes with why each matters, Benefits, Beginner / Hypertrophy /
+  Strength routine variants, Muscles Worked, FAQs, Related exercises) — structure
+  only, all copy and visuals are our own.
 
 ## Animated figures, 3D viewer and do/don't data
 
-- **3D animated figure (the "GIF" requirement).** Every exercise has a real-time
-  3D demo instead of a GIF file: an articulated Three.js mannequin (head, torso,
+- **3D animated figure and real GIFs.** Every exercise has a real-time
+  3D demo (see below) and the 41 PPL exercises also have a **real animated GIF**
+  rendered from that same 3D viewer (`public/gifs/<slug>.gif`, via
+  `scripts/render-gifs.mjs`). The detail page shows the GIF first, with the
+  interactive viewer underneath. An articulated Three.js mannequin (head, torso,
   limbs, hands, feet as capsules/spheres, shaded materials, soft shadows, ground
-  grid) that loops the rep for that exercise's movement pattern. The viewer
-  auto-plays, supports drag-to-orbit, zoom, play/pause, speed (0.5×–2×) and
-  Start/End pose buttons that freeze the figure at each end of the rep. It is
+  grid) loops the rep for that exercise's movement pattern. The viewer
+  auto-plays, supports drag-to-orbit, zoom, play/pause, speed (0.5×–2×),
+  Start/End pose buttons that freeze the figure at each end of the rep, and a
+  Muscles toggle that highlights the worked body parts in lime. It is
   labelled "3D demo" in the UI. Three.js is lazy-loaded (client-only dynamic
   import) only on pages that show the viewer — landing, Today, Meals and Progress
   never ship it. The static SVG figure is the fallback when WebGL is unavailable
@@ -107,6 +218,25 @@ re-documented here first. The data model in `src/lib/types.ts` mirrors the spec'
 schema (plans, occurrences, sessions, sets, meals, food log, measurements) so the
 migration is a storage swap, not a redesign.
 
+## Design polish
+
+Eye-catching but readable: bold hero typography (5xl/6xl headline, lime accent on
+the key phrase), the lime accent used sparingly (primary CTAs, active nav states,
+streak/progress highlights), generous whitespace, consistent cards (soft shadow,
+rounded 2xl corners) and one primary action per screen. User-friendly: sticky
+bottom nav with labels on mobile (plus a Library shortcut in the mobile header),
+breadcrumbs on detail pages, library search with muscle/equipment/level filters,
+empty states that explain the next step, friendly plain-language microcopy, and
+skeleton loading states. All interactive targets are at least 44px; the dark
+theme covers the same surfaces as the light one. Images are compressed
+(hero + section photos ~0.9 MB, 37 exercise photos 2.3 MB, 37 GIFs 2.4 MB —
+5.6 MB total under `public/`) and served with `next/image` (GIFs as plain
+`<img>` with explicit dimensions) to avoid layout shift. Three.js is
+lazy-loaded and below-fold images are lazy. The store loads localStorage state
+in an effect after mount so the first client render matches SSR (no hydration
+errors). Reduced-motion is respected (marquee stops, viewer falls back to the
+static SVG figure) and focus states are visible.
+
 ## Run it
 
 ```bash
@@ -120,9 +250,10 @@ npm test           # vitest unit tests
 ## Tech
 
 Next.js 15 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS v4.
-No external API keys. No licensed images — exercise start/end positions are
-CSS/SVG illustrations with text descriptions, and the animated figures are a
-real-time Three.js mannequin (no GIF files shipped). Design tokens from the spec:
+No external API keys. Images are AI-generated for this app (hero, supporting
+photos, muscle diagrams) plus real animated GIFs rendered from the app's own
+3D viewer — no licensed stock. Exercise start/end positions also have CSS/SVG
+illustrations with text descriptions as a fallback. Design tokens from the spec:
 bg `#F7FAF7`, text `#172B29`, primary `#133632`, emphasis `#C9F477`,
 border `#CBDAD2`; the dark theme uses `#0a0a0a` / `#22c55e`.
 

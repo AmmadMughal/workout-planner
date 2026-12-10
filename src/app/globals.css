@@ -6,11 +6,37 @@
   --color-primary: #133632;
   --color-emphasis: #c9f477;
   --color-line: #cbdad2;
+  /* Reference palettes, combined into one system (see README):
+     PPL site dark: near-black #0a0a0a, charcoal cards #171717, green #22c55e.
+     Muscle diagram: red #e5484d primary, green #22c55e secondary, grey #9aa1af.
+     Secondary accent: blue #3b82f6 (illustrations/info), amber #f59e0b (warnings). */
+  --color-dark-bg: #0a0a0a;
+  --color-dark-card: #171717;
+  --color-dark-line: #2a2a2a;
+  --color-dark-text: #f5f5f5;
+  --color-dark-muted: #a3a3a3;
+  --color-accent-green: #22c55e;
+  --color-muscle-red: #e5484d;
+  --color-muscle-green: #22c55e;
+  --color-muscle-grey: #9aa1af;
+  --color-info-blue: #3b82f6;
+  --color-warn-amber: #f59e0b;
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 html {
   font-size: 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+::selection {
+  background: #c9f477;
+  color: #133632;
 }
 
 body {
@@ -168,6 +194,17 @@ textarea,
   pointer-events: none;
 }
 
+/* Marquee strip: seamless left scroll (two identical spans, -50% shift). */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  display: inline-block;
+  animation: marquee 28s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -176,9 +213,15 @@ textarea,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .marquee-track {
+    animation: none !important;
+  }
 }
 
-/* Dark theme (near-black + green, inspired by the reference PPL site).
+/* Dark theme — the star theme, built from the PPL reference palette:
+   near-black #0a0a0a background, charcoal #171717 cards with thin #2a2a2a
+   borders, bright green #22c55e accent, lime #c9f477 emphasis, white text,
+   grey body text. Light theme keeps the original spec palette.
    Applied when .theme-dark sits on the app root. These unlayered rules
    override Tailwind's layered utilities. */
 .theme-dark {
@@ -186,22 +229,128 @@ textarea,
   color: #f5f5f5;
   color-scheme: dark;
 }
+.theme-dark body {
+  background-color: #0a0a0a;
+}
+.theme-dark :focus-visible {
+  outline-color: #22c55e;
+}
 .theme-dark .bg-\[\#F7FAF7\] { background-color: #0a0a0a; }
 .theme-dark .bg-white { background-color: #171717; }
 .theme-dark .bg-\[\#e6efe9\] { background-color: #1f2a24; }
-.theme-dark .bg-\[\#C9F477\] { background-color: #22c55e; }
+.theme-dark .bg-\[\#C9F477\]\/60 { background-color: rgba(201, 244, 119, 0.6); }
+.theme-dark .bg-\[\#C9F477\]\/40 { background-color: rgba(201, 244, 119, 0.4); }
+.theme-dark .bg-\[\#C9F477\]\/50 { background-color: rgba(201, 244, 119, 0.5); }
 .theme-dark .text-\[\#172B29\] { color: #f5f5f5; }
 .theme-dark .text-\[\#172B29\]\/70 { color: rgba(245, 245, 245, 0.7); }
 .theme-dark .text-\[\#172B29\]\/60 { color: rgba(245, 245, 245, 0.6); }
 .theme-dark .text-\[\#172B29\]\/80 { color: rgba(245, 245, 245, 0.8); }
-.theme-dark .text-\[\#133632\] { color: #C9F477; }
+.theme-dark .text-\[\#172B29\]\/85 { color: rgba(245, 245, 245, 0.85); }
+.theme-dark .text-\[\#133632\] { color: #c9f477; }
+/* ...except on lime surfaces, where the dark-green text is the readable one. */
+.theme-dark .bg-\[\#C9F477\].text-\[\#133632\] { color: #133632; }
 .theme-dark .text-\[\#C9F477\] { color: #22c55e; }
 .theme-dark .border-\[\#CBDAD2\] { border-color: #2a2a2a; }
+.theme-dark .border-\[\#CBDAD2\]\/60 { border-color: rgba(42, 42, 42, 0.6); }
+.theme-dark .border-\[\#CBDAD2\]\/70 { border-color: rgba(42, 42, 42, 0.7); }
 .theme-dark .border-\[\#133632\] { border-color: #22c55e; }
 .theme-dark input,
 .theme-dark select,
 .theme-dark textarea { background-color: #171717; color: #f5f5f5; border-color: #2a2a2a; }
 .theme-dark .hover\:bg-\[\#e6efe9\]:hover { background-color: #1f2a24; }
-.theme-dark .bg-\[\#C9F477\]\/60 { background-color: rgba(34, 197, 94, 0.6); }
-.theme-dark .bg-\[\#C9F477\]\/40 { background-color: rgba(34, 197, 94, 0.4); }
+.theme-dark .hover\:bg-\[\#F7FAF7\]:hover { background-color: #1f1f1f; }
 .theme-dark .skeleton { background: linear-gradient(90deg, #1f1f1f 25%, #2a2a2a 50%, #1f1f1f 75%); }
+/* Warning / error surfaces in dark: amber and red stay readable on near-black. */
+.theme-dark .bg-amber-50 { background-color: #2a1e05; }
+.theme-dark .bg-amber-100 { background-color: #3a2a05; }
+.theme-dark .text-amber-900, .theme-dark .text-amber-800 { color: #fcd34d; }
+.theme-dark .bg-red-100 { background-color: #450a0a; }
+.theme-dark .text-red-900, .theme-dark .text-red-800 { color: #fca5a5; }
+.theme-dark .border-red-300 { border-color: #7f1d1d; }
+.theme-dark .bg-\[\#f4fbe8\] { background-color: #16241a; }
+/* Muscle chips (red primary / green secondary) in dark. */
+.theme-dark .text-\[\#b91c1c\] { color: #fca5a5; }
+.theme-dark .text-\[\#c81e1e\] { color: #f87171; }
+.theme-dark .text-\[\#15803d\] { color: #4ade80; }
+/* Muscle diagram on dark cards: lighten the grey shapes' outlines so the
+   anatomy chart still reads on charcoal. */
+.theme-dark .muscle-diagram [stroke="#3f4756"] { stroke: #6b7280; }
+.theme-dark .muscle-diagram [fill="#9aa1af"] { fill: #a8a8b3; }
+/* Semantic button + chip classes (see ui.tsx) — one system, both themes. */
+.btn-primary {
+  background-color: #133632;
+  color: #ffffff;
+}
+.btn-primary:hover { background-color: #0e2a27; }
+.theme-dark .btn-primary {
+  background-color: #22c55e;
+  color: #052e16;
+}
+.theme-dark .btn-primary:hover { background-color: #4ade80; }
+.btn-secondary {
+  background-color: #ffffff;
+  color: #133632;
+  border: 1px solid #cbdad2;
+}
+.btn-secondary:hover { background-color: #f7faf7; }
+.theme-dark .btn-secondary {
+  background-color: #171717;
+  color: #f5f5f5;
+  border-color: #2a2a2a;
+}
+.theme-dark .btn-secondary:hover { background-color: #1f1f1f; }
+.btn-ghost {
+  background-color: transparent;
+  color: #133632;
+}
+.btn-ghost:hover { background-color: #e6efe9; }
+.theme-dark .btn-ghost { color: #c9f477; }
+.theme-dark .btn-ghost:hover { background-color: #1f2a24; }
+.btn-danger {
+  background-color: #ffffff;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+.btn-danger:hover { background-color: #fef2f2; }
+.theme-dark .btn-danger {
+  background-color: #171717;
+  color: #fca5a5;
+  border-color: #7f1d1d;
+}
+.theme-dark .btn-danger:hover { background-color: #450a0a; }
+.chip-good {
+  background-color: #c9f477;
+  color: #133632;
+}
+.chip-warn {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+.theme-dark .chip-warn {
+  background-color: #3a2a05;
+  color: #fcd34d;
+}
+.chip-bad {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+.theme-dark .chip-bad {
+  background-color: #450a0a;
+  color: #fca5a5;
+}
+.chip-accent {
+  background-color: #133632;
+  color: #ffffff;
+}
+.theme-dark .chip-accent {
+  background-color: #22c55e;
+  color: #052e16;
+}
+.chip-default {
+  background-color: #e6efe9;
+  color: #172b29;
+}
+.theme-dark .chip-default {
+  background-color: #1f2a24;
+  color: #f5f5f5;
+}

@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useStore, activePlan } from '@/lib/store';
-import { Btn, Card, Chip, PageTitle } from '@/components/ui';
+import { Btn, Card, PageTitle } from '@/components/ui';
 import { getExercise } from '@/data/exercises';
+import { SessionCard, sessionImage } from '@/components/SessionCard';
+import { ExerciseRow } from '@/components/ExerciseRow';
 import { WEEKDAYS } from '@/lib/types';
 
 export default function PlanDetailPage() {
@@ -41,28 +43,26 @@ export default function PlanDetailPage() {
 
       <div className="space-y-3">
         {plan.sessions.map((day) => (
-          <Card key={day.id}>
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold">{day.label}</h2>
-              <Chip>{day.exercises.length} exercises</Chip>
-            </div>
-            <ul className="mt-2 space-y-2">
-              {day.exercises.map((pe) => {
-                const ex = getExercise(pe.exerciseSlug);
-                return (
-                  <li key={pe.id} className="flex items-center justify-between gap-2 border-b border-[#CBDAD2]/60 pb-2 text-sm last:border-0">
-                    <Link href={`/exercises/${pe.exerciseSlug}`} className="font-semibold text-[#133632] underline-offset-2 hover:underline">
-                      {ex?.name ?? pe.exerciseSlug}
-                    </Link>
-                    <span className="tabular-nums text-[#172B29]/70">
-                      {pe.warmupSets > 0 ? `${pe.warmupSets} warm-up + ` : ''}{pe.workingSets} × {pe.repsMin}–{pe.repsMax}
-                      {pe.loadKg ? ` · ${pe.loadKg} kg${pe.loadBasis === 'per-hand' ? ' per hand' : ''}` : ''} · rest {pe.restSeconds}s
-                    </span>
-                  </li>
-                );
-              })}
+          <SessionCard
+            key={day.id}
+            title={day.label}
+            image={sessionImage(day.label)}
+            imageAlt={`${day.label} — training photo`}
+            status={null}
+            stats={[
+              { label: 'Exercises', value: String(day.exercises.length) },
+              { label: 'Working sets', value: String(day.exercises.reduce((n, pe) => n + pe.workingSets, 0)) },
+              { label: 'Approx', value: `${Math.round(day.exercises.length * 9)} min` },
+            ]}
+            primaries={[...new Set(day.exercises.flatMap((pe) => getExercise(pe.exerciseSlug)?.primaryMuscles ?? []))]}
+            secondaries={[...new Set(day.exercises.flatMap((pe) => getExercise(pe.exerciseSlug)?.secondaryMuscles ?? []))]}
+          >
+            <ul className="space-y-2">
+              {day.exercises.map((pe) => (
+                <ExerciseRow key={pe.id} slug={pe.exerciseSlug} target={pe} note={pe.note} />
+              ))}
             </ul>
-          </Card>
+          </SessionCard>
         ))}
       </div>
     </div>

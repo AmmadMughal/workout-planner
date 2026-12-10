@@ -11,6 +11,10 @@ import { EmptyArt } from '@/components/Illustrations';
 import { AnimatedCounter, StreakFlame } from '@/components/Engagement';
 import { addDaysISO, buildDayRecords, computeCurrentStreak, countWorkingSets, deriveWeekSchedule, formatDateLong, todayISO, uid, weekStartISO } from '@/lib/domain';
 import { getExercise } from '@/data/exercises';
+import { getTemplate, templateMode } from '@/data/templates';
+import { ModeToggle } from '@/components/ModeToggle';
+import { SessionCard, sessionImage } from '@/components/SessionCard';
+import { ExerciseRow } from '@/components/ExerciseRow';
 import type { SkipReason, WorkoutSession } from '@/lib/types';
 import { Suspense } from 'react';
 
@@ -136,6 +140,20 @@ function TodayInner() {
 
       <DayTabPills viewDate={viewDate} />
 
+      <div className="mb-4">
+        <ModeToggle
+          value={state.profile.gymMode}
+          onChange={(m) => update((prev) => ({ ...prev, profile: { ...prev.profile, gymMode: m } }))}
+        />
+      </div>
+
+      {plan?.templateId && getTemplate(plan.templateId) && templateMode(getTemplate(plan.templateId)!) === 'gym' && state.profile.gymMode === 'home' && (
+        <p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+          You are in Home mode but this plan needs gym equipment. Switch to a Home plan in{' '}
+          <Link href="/plans" className="underline">Plans</Link> — the Home PPL has the same sessions with home swaps.
+        </p>
+      )}
+
       {openSession && openSession.localDate !== viewDate && (
         <p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">
           You have an open workout from {formatDateLong(openSession.localDate)} ({openSession.planDayLabel}).{' '}
@@ -222,20 +240,45 @@ function TodayInner() {
       )}
 
       {plan && dayEntry && dayEntry.type === 'training' && sessionDef && (
-        <Card className="mb-4">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h2 className="text-xl font-bold">{dayEntry.sessionLabel}</h2>
-              <p className="text-sm text-[#172B29]/70">
-                {sessionDef.exercises.length} exercises · approx. {Math.round(sessionDef.exercises.length * 9)} min
-                {dayEntry.overridden ? ' · moved from another day' : ''}
-                {dayEntry.skipped ? ' · skipped' : ''}
-              </p>
-            </div>
-            {daySession?.status === 'completed' ? <Chip tone="good">Completed</Chip> : daySession?.status === 'partial' ? <Chip tone="warn">Partial</Chip> : <Chip tone="accent">Due</Chip>}
-          </div>
-
-          <ul className="mt-3 space-y-2">
+        <SessionCard
+          title={dayEntry.sessionLabel ?? 'Training'}
+          image={sessionImage(dayEntry.sessionLabel ?? '')}
+          imageAlt={`${dayEntry.sessionLabel ?? 'Training session'} — training photo`}
+          status={daySession?.status === 'completed' ? 'completed' : daySession?.status === 'partial' ? 'partial' : 'due'}
+          stats={[
+            { label: 'Exercises', value: String(sessionDef.exercises.length) },
+            { label: 'Working sets', value: String(sessionDef.exercises.reduce((n, pe) => n + pe.workingSets, 0)) },
+            { label: 'Approx', value: `${Math.round(sessionDef.exercises.length * 9)} min` },
+          ]}
+          doneSets={daySession ? daySession.exercises.reduce((n, e) => n + e.sets.length, 0) : 0}
+          totalSets={sessionDef.exercises.reduce((n, pe) => n + pe.workingSets, 0)}
+          primaries={[...new Set(sessionDef.exercises.flatMap((pe) => getExercise(pe.exerciseSlug)?.primaryMuscles ?? []))]}
+          secondaries={[...new Set(sessionDef.exercises.flatMap((pe) => getExercise(pe.exerciseSlug)?.secondaryMuscles ?? []))]}
+          note={[dayEntry.overridden ? 'moved from another day' : '', dayEntry.skipped ? 'skipped' : ''].filter(Boolean).join(' · ') || undefined}
+          actions={
+            <>
+              {daySession && daySession.status === 'in_progress' ? (
+                <Link href={`/workouts/${daySession.id}`}><Btn>Resume workout</Btn></Link>
+              ) : daySession?.status === 'completed' || daySession?.status === 'partial' ? (
+                <Link href={`/workouts/${daySession.id}`}><Btn variant="secondary">View session</Btn></Link>
+              ) : (
+                <Btn
+                  disabled={Boolean(openSession)}
+                  onClick={() => startWorkout(dayEntry.sessionLabel ?? '', dayEntry.planDayId)}
+                >
+                  Start workout
+                </Btn>
+              )}
+              {!daySession && (
+                <>
+                  <Btn variant="secondary" onClick={() => setSkipOpen((v) => !v)}>Skip today</Btn>
+                  <Btn variant="secondary" onClick={startAdHoc}>Free workout</Btn>
+                </>
+              )}
+            </>
+          }
+        >
+          <ul className="space-y-2">
             {sessionDef.exercises.map((pe) => {
               const ex = getExercise(pe.exerciseSlug);
               const prev = state.sessions
@@ -244,46 +287,19 @@ function TodayInner() {
                 .filter((e) => e.exerciseSlug === pe.exerciseSlug)
                 .at(-1);
               const prevLoad = prev?.sets.find((s) => s.kind === 'working')?.loadKg;
+              const done = daySession?.exercises.find((e) => e.exerciseSlug === pe.exerciseSlug)?.sets.length;
               return (
-                <li key={pe.id} className="flex items-center justify-between gap-2 border-b border-[#CBDAD2]/60 pb-2 last:border-0">
-                  <div>
-                    <Link href={`/exercises/${pe.exerciseSlug}`} className="font-semibold text-[#133632] underline-offset-2 hover:underline">
-                      {ex?.name ?? pe.exerciseSlug}
-                    </Link>
-                    <p className="text-sm text-[#172B29]/60">
-                      Target {pe.workingSets} × {pe.repsMin}–{pe.repsMax}
-                      {pe.loadKg ? ` · ${pe.loadKg} kg${pe.loadBasis === 'per-hand' ? ' per hand' : ''}` : ''}
-                      {prevLoad ? ` · Previous ${prevLoad} kg` : ''}
-                    </p>
-                  </div>
-                  <Link href={`/exercises/${pe.exerciseSlug}`} className="shrink-0 text-sm font-semibold text-[#133632] underline">
-                    View technique
-                  </Link>
-                </li>
+                <ExerciseRow
+                  key={pe.id}
+                  slug={pe.exerciseSlug}
+                  exercise={ex}
+                  target={pe}
+                  previousLoadKg={prevLoad}
+                  doneSets={done}
+                />
               );
             })}
           </ul>
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            {daySession && daySession.status === 'in_progress' ? (
-              <Link href={`/workouts/${daySession.id}`}><Btn>Resume workout</Btn></Link>
-            ) : daySession?.status === 'completed' || daySession?.status === 'partial' ? (
-              <Link href={`/workouts/${daySession.id}`}><Btn variant="secondary">View session</Btn></Link>
-            ) : (
-              <Btn
-                disabled={Boolean(openSession)}
-                onClick={() => startWorkout(dayEntry.sessionLabel ?? '', dayEntry.planDayId)}
-              >
-                Start workout
-              </Btn>
-            )}
-            {!daySession && (
-              <>
-                <Btn variant="secondary" onClick={() => setSkipOpen((v) => !v)}>Skip today</Btn>
-                <Btn variant="secondary" onClick={startAdHoc}>Free workout</Btn>
-              </>
-            )}
-          </div>
 
           {skipOpen && (
             <div className="mt-4 rounded-xl border border-[#CBDAD2] p-3">
@@ -324,7 +340,7 @@ function TodayInner() {
               )}
             </div>
           )}
-        </Card>
+        </SessionCard>
       )}
 
       {plan && dayEntry && dayEntry.type === 'unscheduled' && (

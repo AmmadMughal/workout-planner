@@ -1,5 +1,7 @@
 import type { PlanDay, PlanDayExercise, PlanTemplate } from '@/lib/types';
 import { uid } from '@/lib/domain';
+import { getExercise } from '@/data/exercises';
+import { swapForHome } from '@/lib/homeGym';
 
 function ex(
   exerciseSlug: string,
@@ -31,6 +33,7 @@ const REVIEWER = 'Workout Planner content review · 2026-12-01';
 export const TEMPLATES: PlanTemplate[] = [
   {
     id: 'ppl-6d',
+    mode: 'gym',
     name: 'Push / Pull / Legs — 6 days (A/B)',
     shortName: 'PPL 6-day',
     description:
@@ -102,6 +105,7 @@ export const TEMPLATES: PlanTemplate[] = [
   },
   {
     id: 'ppl-3d',
+    mode: 'gym',
     name: 'Push / Pull / Legs — 3 days',
     shortName: 'PPL 3-day',
     description:
@@ -141,6 +145,7 @@ export const TEMPLATES: PlanTemplate[] = [
   },
   {
     id: 'full-body',
+    mode: 'gym',
     name: 'Full Body — 2–3 days',
     shortName: 'Full Body',
     description:
@@ -180,6 +185,7 @@ export const TEMPLATES: PlanTemplate[] = [
   },
   {
     id: 'upper-lower',
+    mode: 'gym',
     name: 'Upper / Lower — 4 days',
     shortName: 'Upper/Lower',
     description:
@@ -225,6 +231,7 @@ export const TEMPLATES: PlanTemplate[] = [
   },
   {
     id: 'muscle-split',
+    mode: 'gym',
     name: 'Muscle-Group Split — 3–5 days',
     shortName: 'Muscle split',
     description:
@@ -278,6 +285,7 @@ export const TEMPLATES: PlanTemplate[] = [
   },
   {
     id: 'home-bodyweight',
+    mode: 'home',
     name: 'Home Bodyweight — 2–3 days',
     shortName: 'Home bodyweight',
     description:
@@ -315,8 +323,106 @@ export const TEMPLATES: PlanTemplate[] = [
       ]),
     ],
   },
+  {
+    id: 'home-full-body',
+    name: 'Full Body Home — Dumbbell + Band',
+    shortName: 'Home full body',
+    description:
+      'Whole-body strength at home with just dumbbells and a resistance band. Three sessions that cover push, pull, legs and core — pick two or three days a week.',
+    mode: 'home',
+    minDays: 2,
+    maxDays: 3,
+    adaptive: true,
+    experience: ['Beginner', 'Intermediate'],
+    goalTags: ['General fitness', 'Strength', 'Consistency'],
+    equipment: ['Dumbbell', 'Resistance band', 'Bodyweight'],
+    durationMin: 45,
+    version: '1.0',
+    reviewer: REVIEWER,
+    sessions: [
+      day('Home Full Body A', [
+        ex('goblet-squat', 3, 8, 12, 120, { loadKg: 14, loadBasis: 'total' }),
+        ex('dumbbell-bench-press', 3, 8, 12, 120, { loadKg: 16, loadBasis: 'per-hand' }),
+        ex('dumbbell-row', 3, 8, 12, 90, { loadKg: 18, loadBasis: 'per-hand' }),
+        ex('glute-bridge', 3, 10, 15, 90, { loadBasis: 'bodyweight' }),
+        ex('plank', 3, 30, 60, 60, { durationSeconds: 40, loadBasis: 'bodyweight' }),
+      ]),
+      day('Home Full Body B', [
+        ex('bulgarian-split-squat', 3, 8, 12, 120, { loadKg: 10, loadBasis: 'per-hand' }),
+        ex('dumbbell-shoulder-press', 3, 8, 12, 120, { loadKg: 12, loadBasis: 'per-hand' }),
+        ex('inverted-row', 3, 8, 12, 90, { loadBasis: 'bodyweight' }),
+        ex('single-leg-romanian-deadlift', 3, 8, 12, 120, { loadKg: 10, loadBasis: 'per-hand' }),
+        ex('dead-bug', 3, 10, 15, 60, { loadBasis: 'bodyweight' }),
+      ]),
+      day('Home Full Body C', [
+        ex('walking-lunge', 3, 10, 12, 120, { loadKg: 8, loadBasis: 'per-hand' }),
+        ex('push-up', 3, 8, 15, 90, { loadBasis: 'bodyweight' }),
+        ex('band-pull-apart', 3, 12, 15, 60, { loadBasis: 'total' }),
+        ex('biceps-curl', 3, 10, 15, 90, { loadKg: 10, loadBasis: 'per-hand' }),
+        ex('overhead-triceps-extension', 3, 10, 15, 90, { loadKg: 10, loadBasis: 'per-hand' }),
+      ]),
+    ],
+  },
 ];
 
 export function getTemplate(id: string): PlanTemplate | undefined {
   return TEMPLATES.find((t) => t.id === id);
+}
+
+/** 'gym' when unset. */
+export function templateMode(t: PlanTemplate): 'gym' | 'home' | 'both' {
+  return t.mode ?? 'gym';
+}
+
+export function templatesForMode(mode: 'gym' | 'home'): PlanTemplate[] {
+  return TEMPLATES.filter((t) => {
+    const m = templateMode(t);
+    return mode === 'home' ? m === 'home' || m === 'both' : m === 'gym' || m === 'both';
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Home PPL — derived from the gym PPL 6-day template: same six days, same
+// sets/reps/rest, every exercise swapped to its reviewed home version
+// (dumbbell / band / bodyweight). Built at module load so it can never drift
+// from the gym template's structure.
+// ---------------------------------------------------------------------------
+function homePlanDay(day: PlanDay): PlanDay {
+  return {
+    ...day,
+    id: uid(),
+    label: day.label,
+    exercises: day.exercises.map((pe) => {
+      const swapped = swapForHome(pe.exerciseSlug);
+      if (!swapped || swapped === pe.exerciseSlug) return { ...pe, id: uid() };
+      const swapEx = getExercise(swapped);
+      const bodyweight = !swapEx || swapEx.trackingMode === 'bodyweight' || swapEx.trackingMode === 'timed';
+      const gymName = getExercise(pe.exerciseSlug)?.name ?? pe.exerciseSlug;
+      return {
+        ...pe,
+        id: uid(),
+        exerciseSlug: swapped,
+        loadKg: bodyweight ? undefined : pe.loadKg,
+        loadBasis: bodyweight ? 'bodyweight' : pe.loadBasis,
+        note: `Home swap for ${gymName}.`,
+      };
+    }),
+  };
+}
+
+const PPL6 = TEMPLATES.find((t) => t.id === 'ppl-6d');
+if (PPL6) {
+  TEMPLATES.push({
+    ...PPL6,
+    id: 'ppl-6d-home',
+    name: 'Push / Pull / Legs — 6 days, Home',
+    shortName: 'PPL 6-day Home',
+    description:
+      'The same 6-day Push / Pull / Legs structure as the gym version, with every barbell, cable and machine move swapped for a dumbbell, band or bodyweight version. Saturday–Thursday training, Friday off, 60–70 minute sessions.',
+    mode: 'home',
+    equipment: ['Dumbbell', 'Resistance band', 'Bodyweight', 'Bench'],
+    durationMin: 60,
+    version: '2.0',
+    sessions: PPL6.sessions.map(homePlanDay),
+  });
 }

@@ -200,10 +200,19 @@ const SPEC_DEFAULTS: Record<MotionVariant, { tempoSeconds: number; orientation: 
   generic: { tempoSeconds: 2.4, orientation: 'standing', prop: 'none', label: 'Exercise' },
 };
 
+/** Per-exercise prop overrides: the variant default is wrong for these. */
+const PROP_OVERRIDES: Record<string, Prop> = {
+  // A back squat carries the bar across the shoulders, not dumbbells in the hands.
+  'barbell-squat': 'barbell',
+  // A leg press is a machine move — no hand prop at all.
+  'leg-press': 'none',
+};
+
 export function motionSpecFor(slug: string, pattern: Pattern): MotionSpec {
   const variant = motionVariantFor(slug, pattern);
   const d = SPEC_DEFAULTS[variant];
-  return { variant, ...d };
+  const prop = PROP_OVERRIDES[slug] ?? d.prop;
+  return { variant, ...d, prop };
 }
 
 /**

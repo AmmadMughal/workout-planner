@@ -4,6 +4,10 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { EXERCISES, searchExercises } from '@/data/exercises';
 import type { Equipment, Level, Muscle } from '@/data/exercises';
+import { useStore } from '@/lib/store';
+import { ModeToggle } from '@/components/ModeToggle';
+import { ExerciseRow } from '@/components/ExerciseRow';
+import { filterExercisesForMode, isHomeFriendly } from '@/lib/homeGym';
 import { Btn, Card, Field, PageTitle, inputCls } from '@/components/ui';
 
 const MUSCLES: Muscle[] = [
@@ -16,26 +20,34 @@ const EQUIPMENT: Equipment[] = [
 ];
 
 export default function ExercisesPage() {
+  const { state, update } = useStore();
+  const mode = state.profile.gymMode;
   const [query, setQuery] = useState('');
   const [muscle, setMuscle] = useState<Muscle | ''>('');
-  const [equipment, setEquipment] = useState<Equipment | ''>('');
+  const [equipment, setEquipment] = useState<Equipment | 'home-friendly' | ''>('');
   const [level, setLevel] = useState<Level | ''>('');
 
-  const results = useMemo(
-    () =>
-      searchExercises(query, {
-        muscle: muscle || undefined,
-        equipment: equipment || undefined,
-        level: level || undefined,
-      }),
-    [query, muscle, equipment, level],
-  );
+  const results = useMemo(() => {
+    const found = searchExercises(query, {
+      muscle: muscle || undefined,
+      equipment: equipment === 'home-friendly' ? undefined : equipment || undefined,
+      level: level || undefined,
+    });
+    const homeFiltered = equipment === 'home-friendly' ? found.filter(isHomeFriendly) : found;
+    return filterExercisesForMode(homeFiltered, mode);
+  }, [query, muscle, equipment, level, mode]);
 
   return (
     <div>
       <PageTitle title="Exercise library" sub={`${EXERCISES.length} reviewed exercises. Search names and aliases, filter by muscle, equipment and level.`} />
       <div className="mb-4 flex flex-wrap gap-2">
         <Link href="/visuals"><Btn>All Visuals — 3D gallery</Btn></Link>
+      </div>
+      <div className="mb-4">
+        <ModeToggle
+          value={mode}
+          onChange={(m) => update((prev) => ({ ...prev, profile: { ...prev.profile, gymMode: m } }))}
+        />
       </div>
       <Card className="mb-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -57,6 +69,7 @@ export default function ExercisesPage() {
           <Field label="Equipment">
             <select value={equipment} onChange={(e) => setEquipment(e.target.value as Equipment | '')} className={inputCls}>
               <option value="">All equipment</option>
+              <option value="home-friendly">Home friendly — no barbell, cable or machine</option>
               {EQUIPMENT.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
           </Field>
@@ -82,24 +95,16 @@ export default function ExercisesPage() {
       {results.length === 0 ? (
         <Card>
           <p className="font-semibold">No exercises match those filters.</p>
-          <p className="text-sm text-[#172B29]/70">Try a broader muscle or different equipment — alternatives in the same movement pattern are listed on each exercise page.</p>
+          <p className="text-sm text-[#172B29]/70">
+            {mode === 'home'
+              ? 'Home mode hides barbell, cable and machine exercises. Switch to Gym mode above, or try a broader muscle.'
+              : 'Try a broader muscle or different equipment — alternatives in the same movement pattern are listed on each exercise page.'}
+          </p>
         </Card>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="space-y-2">
           {results.map((ex) => (
-            <li key={ex.slug}>
-              <Link href={`/exercises/${ex.slug}`} className="block h-full">
-                <Card className="h-full hover:border-[#133632]">
-                  <h2 className="text-lg font-bold text-[#133632]">{ex.name}</h2>
-                  <p className="text-sm text-[#172B29]/70">
-                    {ex.primaryMuscles.join(' · ')} · {ex.pattern} · {ex.level}
-                  </p>
-                  <p className="mt-1 text-sm text-[#172B29]/60">
-                    {ex.equipment.join(', ')} · {ex.trackingMode === 'loaded' ? 'Reps + load' : ex.trackingMode === 'bodyweight' ? 'Reps' : ex.trackingMode === 'assisted' ? 'Reps + assistance' : ex.trackingMode === 'timed' ? 'Timed' : 'Distance'}
-                  </p>
-                </Card>
-              </Link>
-            </li>
+            <ExerciseRow key={ex.slug} slug={ex.slug} exercise={ex} />
           ))}
         </ul>
       )}

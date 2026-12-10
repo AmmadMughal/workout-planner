@@ -9,6 +9,7 @@ import { DayTypePicker } from '@/components/DayTypePicker';
 import { addDaysISO, deriveWeekSchedule, templateFits, todayISO, uid, weekStartISO } from '@/lib/domain';
 import { TEMPLATES, getTemplate } from '@/data/templates';
 import { EXERCISES, getExercise, searchExercises } from '@/data/exercises';
+import { filterExercisesForMode } from '@/lib/homeGym';
 import type { PlanDay, PlanDayExercise, UserPlan, WeekdayMap } from '@/lib/types';
 import { trainingDayCount } from '@/lib/types';
 
@@ -154,7 +155,9 @@ export default function PlanEditPage() {
     router.push(`/plans/${plan.id}`);
   };
 
-  const searchResults = addSearch.trim() ? searchExercises(addSearch).slice(0, 8) : [];
+  const searchResults = addSearch.trim()
+    ? filterExercisesForMode(searchExercises(addSearch), state.profile.gymMode).slice(0, 8)
+    : [];
 
   return (
     <div>

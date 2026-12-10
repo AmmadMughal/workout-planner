@@ -107,6 +107,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="text-lg font-bold">Workout Planner</span>
               </Link>
               <Link
+                href="/exercises"
+                aria-label="Exercise library"
+                className="flex min-h-[44px] items-center rounded-xl border border-[#CBDAD2] bg-white px-3 text-sm font-semibold text-[#133632]"
+              >
+                Library
+              </Link>
+              <Link
                 href="/settings"
                 aria-label="Settings"
                 className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#CBDAD2] bg-white text-xl"
@@ -117,6 +124,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
           {children}
           </div>
+          <footer className="mt-10 border-t border-[#CBDAD2] pt-4 text-sm text-[#172B29]/60">
+            <p className="font-bold text-[#172B29]">Workout Planner — train gym or home.</p>
+            <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+              <Link href="/exercises" className="underline">Exercise library</Link>
+              <Link href="/plans" className="underline">Plans</Link>
+              <Link href="/demo" className="underline">Demo</Link>
+              <Link href="/progress" className="underline">Progress</Link>
+              <Link href="/privacy" className="underline">Privacy</Link>
+              <Link href="/terms" className="underline">Terms</Link>
+            </p>
+            <p className="mt-2">Your data stays on your device in this release. General guidance, not medical advice — if a lift feels wrong, ask a trainer.</p>
+          </footer>
         </main>
       </div>
 
@@ -124,7 +143,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {!isPublic && (
         <nav
           aria-label="Primary"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-[#CBDAD2] bg-white lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-[#CBDAD2] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
         >
           <ul className="grid grid-cols-4">
             {NAV.map((n) => {
