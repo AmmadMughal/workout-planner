@@ -11,7 +11,19 @@ export default function PrivacyPage() {
           <p>
             In this release (v1), everything you enter — training plans, workout logs, meals, weight
             entries and settings — is stored only in your browser&apos;s localStorage, under a key
-            scoped to your account. Nothing is sent to a server, because there is no server yet.
+            scoped to your local profile. Nothing is sent to a server, because there is no server
+            and no cloud account yet.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-bold text-[#172B29]">The limits of local-only storage</h2>
+          <p>
+            Local storage is not encrypted and the email on the sign-in screen is not a password or
+            a verified identity — it only selects a profile in this browser. Anyone who can use
+            this device or this browser profile, and any software running as you, may be able to
+            open, read, change or delete the data. It also is not backed up: clearing site data,
+            switching browsers or losing the device loses it unless you exported a copy. Use your
+            device lock and a separate browser profile on a shared computer.
           </p>
         </section>
         <section>
@@ -26,7 +38,7 @@ export default function PrivacyPage() {
           <h2 className="text-lg font-bold text-[#172B29]">Your controls</h2>
           <ul className="list-disc space-y-1 pl-5">
             <li>Export all your data as JSON and CSV from Settings → Privacy.</li>
-            <li>Delete all your data from Settings → Privacy. Deletion clears this device&apos;s localStorage for your account.</li>
+            <li>Delete all your data from Settings → Privacy. Deletion removes that profile&apos;s state, drafts and timer from this browser; exported files and other profiles remain.</li>
             <li>Hide calories and macros any time from Settings.</li>
             <li>Browse-only mode suppresses training and progression suggestions while keeping your history.</li>
           </ul>

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { getExercise } from '@/data/exercises';
 import type { Exercise } from '@/data/exercises';
 import { gifPathFor } from '@/lib/exerciseDetail';
-import { photoPathFor } from '@/data/exercisePhotos';
+import { photoAltFor, photoPathFor } from '@/data/exercisePhotos';
 import { MuscleBodyMap } from '@/components/MuscleBodyMap';
 
 /**
@@ -52,7 +52,7 @@ export function ExerciseRow({
       {/* thumbnail: real photo first, then the animated GIF, then the muscle diagram */}
       <span className="relative h-[4.5rem] w-24 shrink-0 overflow-hidden rounded-lg bg-[#e6efe9]">
         {photo ? (
-          <Image src={photo} alt={`${ex.name} — photo`} fill sizes="96px" className="object-cover" loading="lazy" />
+          <Image src={photo} alt={photoAltFor(slug) ?? `${ex.name} photograph`} fill sizes="96px" className="object-cover" loading="lazy" />
         ) : gif ? (
           <Image src={gif} alt={`${ex.name} — animated demo`} fill sizes="96px" className="object-cover" loading="lazy" />
         ) : (

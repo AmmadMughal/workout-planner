@@ -17,6 +17,7 @@ import { SessionCard, sessionImage } from '@/components/SessionCard';
 import { ExerciseRow } from '@/components/ExerciseRow';
 import type { SkipReason, WorkoutSession } from '@/lib/types';
 import { Suspense } from 'react';
+import { safeISODate } from '@/lib/security';
 
 const SKIP_REASONS: SkipReason[] = ['Illness', 'Injury or pain', 'Travel', 'Work or family', 'Low energy', 'Gym closed', 'Other'];
 
@@ -25,7 +26,7 @@ function TodayInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const today = todayISO();
-  const viewDate = searchParams.get('date') ?? today;
+  const viewDate = safeISODate(searchParams.get('date'), today);
   const plan = activePlan(state);
   const weekStart = weekStartISO(viewDate, state.profile.weekStart);
   const schedule = plan

@@ -9,6 +9,7 @@ import { BMI_DISCLAIMER, bmiCategory, cmToFtIn, computeBMI, ftInToCm, kgToLb, lb
 import { templatesForMode } from '@/data/templates';
 import type { WeekdayMap } from '@/lib/types';
 import { defaultWeekdayMap, trainingDayCount } from '@/lib/types';
+import { boundedFormNumber, isValidISODate } from '@/lib/security';
 
 const GOALS = ['Strength', 'Muscle gain', 'Weight management', 'General fitness', 'Consistency'];
 const EQUIPMENT = ['Bodyweight', 'Resistance band', 'Dumbbell', 'Kettlebell', 'Barbell', 'Cable', 'Machine', 'Pull-up bar', 'Bench'];
@@ -203,14 +204,14 @@ export default function OnboardingPage() {
             </Field>
           </div>
           <Field label="A note to yourself (optional)">
-            <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Train consistently before work" className={inputCls} />
+            <input type="text" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Train consistently before work" className={inputCls} />
           </Field>
           <div className="mt-5 flex justify-between">
             <Btn variant="secondary" onClick={back}>Back</Btn>
             <Btn
               disabled={!goal}
               onClick={() => {
-                save({ goal, targetWeightKg: targetWeight ? Number(targetWeight) : null, targetDate: targetDate || null, personalNote: note });
+                save({ goal, targetWeightKg: boundedFormNumber(targetWeight, 30, 300), targetDate: isValidISODate(targetDate) ? targetDate : null, personalNote: note.slice(0, 500) });
                 next();
               }}
             >
@@ -344,7 +345,7 @@ export default function OnboardingPage() {
             )}
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Timezone">
-                <input type="text" value={timezone} onChange={(e) => setTimezone(e.target.value)} className={inputCls} />
+                <input type="text" maxLength={64} value={timezone} onChange={(e) => setTimezone(e.target.value)} className={inputCls} />
               </Field>
               <Field label="Week starts on">
                 <select value={weekStart} onChange={(e) => setWeekStart(Number(e.target.value) as 1 | 2 | 3 | 4 | 5 | 6 | 7)} className={inputCls}>
@@ -360,7 +361,7 @@ export default function OnboardingPage() {
             <Btn
               onClick={() => {
                 save(
-                  { heightCm, weightKg },
+                  { heightCm: heightCm === null ? null : boundedFormNumber(heightCm, 50, 300), weightKg: weightKg === null ? null : boundedFormNumber(weightKg, 20, 500) },
                   { massUnit, lengthUnit: massUnit === 'lb' ? 'ft-in' : 'cm', timezone, weekStart },
                 );
                 next();
@@ -406,8 +407,9 @@ export default function OnboardingPage() {
                     <input
                       type="number"
                       min={0}
+                      max={k === 'kcal' ? 100000 : 10000}
                       value={targets[k] ?? ''}
-                      onChange={(e) => setTargets({ ...targets, [k]: e.target.value ? Number(e.target.value) : null })}
+                      onChange={(e) => setTargets({ ...targets, [k]: boundedFormNumber(e.target.value, 0, k === 'kcal' ? 100000 : 10000) })}
                       className={inputCls}
                     />
                   </Field>

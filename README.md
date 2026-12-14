@@ -71,20 +71,19 @@ seeing progress over time. Built from the v1.0 build specification (10 Dec 2026)
 
 ## Photos, muscle diagrams and real animated GIFs
 
-- **Hero photo** (`public/hero.jpg`) — a generated photo-style image of an
-  athlete squatting in a dark gym with deep-green accent light, used as the
-  landing hero background under a dark gradient so the headline stays readable.
-  Supporting photos (`gym-dumbbells.jpg`, `gym-stretch.jpg`, `meal-healthy.jpg`)
-  illustrate the landing feature cards and the demo page.
-- **Real exercise photos** (`public/photos/<slug>.jpg`, 37 files, 2.3 MB) —
-  photorealistic generated stills, one per PPL exercise (all 41 slots / 37
-  unique slugs), showing a person performing the movement with correct form.
-  `src/data/exercisePhotos.ts` (`PHOTO_SLUGS` + `photoPathFor`) is the source of
-  truth — a photo is only referenced when its file exists (tested). The detail
-  page shows the photo above the GIF/3D demo, and exercise rows use it as the
-  thumbnail (photo > GIF > mini muscle diagram). The other 43 exercises use the
-  live 3D demo only, until their photos are generated. All photos are
-  640 px wide, JPEG quality 74, each under 150 KB.
+- **Genuine photographs** (`public/hero.jpg`, five section photos, and
+  `public/photos/<slug>.jpg`) — 48 real camera photographs total: 6 hero/section
+  images and 42 accurately matching exercise photos, sourced from Pexels under
+  the Pexels License plus one CDC PHIL public-domain image. They are local copies,
+  not hotlinks; EXIF was stripped and files were resized/compressed for the web.
+  `src/data/photoCredits.json` records every local path, photographer, source
+  page, original image URL, licence, access date, alt text and accuracy note;
+  `/credits` is the visible attribution page. Tests require every JPEG under
+  `public/` to be in that manifest and every manifest file to exist.
+  Accuracy was put ahead of coverage: 38 exercises have no genuine photo and use
+  the animated GIF (where available), live 3D demo, SVG and muscle diagram.
+  The previous AI/photorealistic exercise and section images are no longer
+  displayed; unmatched old exercise images were removed rather than mislabelled.
 - **Muscle diagrams** (`src/components/MuscleBodyMap.tsx`, geometry in
   `src/lib/muscleDiagram.ts`) — front and back body silhouettes as clean vector
   diagrams: primary/target muscle in vivid red (`#e5484d`), secondary muscles in
@@ -199,14 +198,32 @@ the default and the most polished theme; light stays clean and consistent.
 ## Demo mode and persistence
 
 - **No sign-in required.** `/demo` shows the public example. “Sign in” on
-  `/sign-in` is a **local demo sign-in**: any email works, no password, nothing
-  leaves the device.
+  `/sign-in` only selects a **local profile**: any email-shaped value works, with
+  no password, verification, server or cloud account. It is not secure
+  authentication, and anyone with the device or browser profile may open it.
 - **Persistence is localStorage**, scoped per account: `wp:v1:<accountId>`.
   The demo account is `wp:v1:demo` and ships seeded with a PPL plan, two weeks of
   logged sessions, a weight log and a starter meal week. Your own account gets a
-  fresh, empty state. Deleting data clears that account's key.
+  fresh, empty state. Persisted state, drafts and timers are rebuilt through
+  allowlist validators with bounded values and per-item corrupt-data recovery;
+  drafts/timers are profile-scoped. Deleting a profile removes its state,
+  drafts and timer without deleting other profiles or files already exported.
+  localStorage is unencrypted, is not a backup, and can be read or changed by
+  anyone or software with access to that browser profile.
 - Offline: sets save locally with a Pending state and flip to Synced; finishing
   with pending sets asks for acknowledgement first.
+
+## Security
+
+Production responses set a same-origin Content Security Policy,
+`frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, no-referrer,
+a restrictive Permissions Policy, same-origin COOP/CORP and HSTS, and Next's
+powered-by header is disabled. Statically prerendered Next/React currently
+requires inline script/style allowances, so the CSP is defence in depth, not a
+complete XSS guarantee. There are no analytics, external runtime requests,
+unsafe HTML injection paths or stored passwords/secrets. CSV exports neutralize
+spreadsheet formulas, export filenames do not contain the profile identifier,
+and JSON exports should be treated as private because they contain profile data.
 
 ## Supabase — planned, not wired in v1
 
@@ -228,9 +245,7 @@ bottom nav with labels on mobile (plus a Library shortcut in the mobile header),
 breadcrumbs on detail pages, library search with muscle/equipment/level filters,
 empty states that explain the next step, friendly plain-language microcopy, and
 skeleton loading states. All interactive targets are at least 44px; the dark
-theme covers the same surfaces as the light one. Images are compressed
-(hero + section photos ~0.9 MB, 37 exercise photos 2.3 MB, 37 GIFs 2.4 MB —
-5.6 MB total under `public/`) and served with `next/image` (GIFs as plain
+theme covers the same surfaces as the light one. Images are compressed (48 genuine JPEG photographs plus 37 app-rendered GIFs; see the photo manifest for provenance) and served with `next/image` (GIFs as plain
 `<img>` with explicit dimensions) to avoid layout shift. Three.js is
 lazy-loaded and below-fold images are lazy. The store loads localStorage state
 in an effect after mount so the first client render matches SSR (no hydration
@@ -250,9 +265,9 @@ npm test           # vitest unit tests
 ## Tech
 
 Next.js 15 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS v4.
-No external API keys. Images are AI-generated for this app (hero, supporting
-photos, muscle diagrams) plus real animated GIFs rendered from the app's own
-3D viewer — no licensed stock. Exercise start/end positions also have CSS/SVG
+No external API keys. Photographs are genuine licensed camera images recorded
+in `src/data/photoCredits.json`; muscle diagrams are app-drawn vectors and GIFs
+are rendered from the app's own 3D viewer. Exercise start/end positions also have CSS/SVG
 illustrations with text descriptions as a fallback. Design tokens from the spec:
 bg `#F7FAF7`, text `#172B29`, primary `#133632`, emphasis `#C9F477`,
 border `#CBDAD2`; the dark theme uses `#0a0a0a` / `#22c55e`.

@@ -48,7 +48,7 @@ export default function SettingsPage() {
             </select>
           </Field>
           <Field label="Timezone">
-            <input value={p.timezone} onChange={(e) => setProfile({ timezone: e.target.value })} className={inputCls} />
+            <input maxLength={64} value={p.timezone} onChange={(e) => setProfile({ timezone: e.target.value })} className={inputCls} />
           </Field>
           <Field label="Week starts on">
             <select value={p.weekStart} onChange={(e) => setProfile({ weekStart: Number(e.target.value) as 1 | 2 | 3 | 4 | 5 | 6 | 7 })} className={inputCls}>

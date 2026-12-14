@@ -15,7 +15,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { state, loaded, signOut } = useStore();
-  const isPublic = pathname === '/' || pathname === '/demo' || pathname === '/privacy' || pathname === '/terms' || pathname === '/sign-in' || pathname === '/exercise-preview';
+  const isPublic = pathname === '/' || pathname === '/demo' || pathname === '/privacy' || pathname === '/terms' || pathname === '/credits' || pathname === '/sign-in' || pathname === '/exercise-preview';
   const isDemo = state.accountId === 'demo';
 
   return (
@@ -133,6 +133,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link href="/progress" className="underline">Progress</Link>
               <Link href="/privacy" className="underline">Privacy</Link>
               <Link href="/terms" className="underline">Terms</Link>
+              <Link href="/credits" className="underline">Photo credits</Link>
             </p>
             <p className="mt-2">Your data stays on your device in this release. General guidance, not medical advice — if a lift feels wrong, ask a trainer.</p>
           </footer>

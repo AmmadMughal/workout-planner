@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { AppState, OnboardingData, Profile, UserPlan, WorkoutSession } from '@/lib/types';
 import { defaultWeekdayMap } from '@/lib/types';
 import { addDaysISO, sessionsForDayCount, todayISO, uid } from '@/lib/domain';
@@ -8,8 +8,11 @@ import { getTemplate, TEMPLATES } from '@/data/templates';
 import { getExercise } from '@/data/exercises';
 import { getRecipe } from '@/data/recipes';
 
-const STORAGE_PREFIX = 'wp:v1:';
-const ACCOUNT_KEY = 'wp:account';
+import {
+  ACCOUNT_KEY, STORAGE_PREFIX, accountIdForEmail, deleteAccountStorage,
+  isValidAccountId, isValidEmail, legacyAccountIdForEmail, parseStoredState,
+  sanitizeAppState,
+} from '@/lib/security';
 
 export function storageKey(accountId: string): string {
   return `${STORAGE_PREFIX}${accountId}`;
@@ -17,11 +20,43 @@ export function storageKey(accountId: string): string {
 
 export function getCurrentAccountId(): string {
   if (typeof window === 'undefined') return 'demo';
-  return window.localStorage.getItem(ACCOUNT_KEY) ?? 'demo';
+  try {
+    const stored = window.localStorage.getItem(ACCOUNT_KEY);
+    // A tampered or legacy-unknown pointer never selects an arbitrary key.
+    return isValidAccountId(stored) ? stored : 'demo';
+  } catch {
+    return 'demo';
+  }
 }
 
 export function setCurrentAccountId(id: string): void {
-  window.localStorage.setItem(ACCOUNT_KEY, id);
+  if (!isValidAccountId(id)) return;
+  try {
+    window.localStorage.setItem(ACCOUNT_KEY, id);
+  } catch {
+    // storage unavailable — the in-memory account still works
+  }
+}
+
+/**
+ * The local profile for an email. New profiles get a collision-free id; a
+ * pre-existing legacy profile is kept only when its stored email matches
+ * exactly, so a+b@x.com can no longer open a-b@x.com's data (and vice versa).
+ * This is local profile selection, not authentication — there is no password.
+ */
+export function resolveAccountIdForEmail(email: string): string {
+  const unique = accountIdForEmail(email);
+  try {
+    if (window.localStorage.getItem(storageKey(unique))) return unique;
+    const legacy = legacyAccountIdForEmail(email);
+    const stored = parseStoredState(
+      window.localStorage.getItem(storageKey(legacy)), legacy, createFreshState(legacy, null),
+    );
+    if (stored && stored.profile.email === email) return legacy;
+  } catch {
+    // storage unavailable
+  }
+  return unique;
 }
 
 function defaultProfile(email: string | null): Profile {
@@ -282,21 +317,28 @@ interface StoreApi {
 const StoreContext = createContext<StoreApi | null>(null);
 
 function loadState(accountId: string): AppState {
+  const id = isValidAccountId(accountId) ? accountId : 'demo';
   try {
-    const raw = window.localStorage.getItem(storageKey(accountId));
-    if (raw) {
-      const parsed = JSON.parse(raw) as AppState;
-      if (parsed && parsed.accountId === accountId) return parsed;
-    }
+    // Never trust the blob: it is rebuilt from an allowlist (see security.ts).
+    // Corrupt JSON, a mismatched account or an absurd blob recovers fresh;
+    // individual corrupt entries are dropped without losing valid history.
+    const stored = parseStoredState(
+      window.localStorage.getItem(storageKey(id)), id, createFreshState(id, null),
+    );
+    if (stored) return stored;
   } catch {
-    // corrupted storage -> fresh state
+    // storage unavailable -> fresh state below
   }
-  if (accountId === 'demo') {
+  if (id === 'demo') {
     const seeded = seedDemoState('demo');
-    window.localStorage.setItem(storageKey('demo'), JSON.stringify(seeded));
+    try {
+      window.localStorage.setItem(storageKey('demo'), JSON.stringify(seeded));
+    } catch {
+      // storage unavailable — demo still works in memory
+    }
     return seeded;
   }
-  return createFreshState(accountId, null);
+  return createFreshState(id, null);
 }
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
@@ -306,6 +348,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // State starts null on BOTH server and first client render so hydration
   // matches; the stored state is loaded in an effect after mount.
   const [state, setState] = useState<AppState | null>(null);
+  // The exact fresh state produced by a deletion: never written back, so
+  // "delete all my data" really leaves no stored profile behind.
+  const deletedState = useRef<AppState | null>(null);
 
   useEffect(() => {
     // Hydration-safe: stored state loads only after mount so the first
@@ -315,9 +360,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!state) return;
+    if (!state || state === deletedState.current) return;
     try {
-      window.localStorage.setItem(storageKey(state.accountId), JSON.stringify(state));
+      // Persist the sanitized form too, so out-of-range form values or stray
+      // keys never reach storage even if a component forgot to validate.
+      const clean = sanitizeAppState(state, state.accountId, createFreshState(state.accountId, null));
+      if (!clean) return;
+      window.localStorage.setItem(storageKey(clean.accountId), JSON.stringify(clean));
+      window.localStorage.setItem(ACCOUNT_KEY, clean.accountId);
     } catch {
       // storage full / unavailable — state still works in memory
     }
@@ -332,10 +382,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       loaded: state !== null,
       update,
       setAccount: (id: string, email: string | null) => {
+        if (!isValidAccountId(id)) return;
         setCurrentAccountId(id);
         setAccountId(id);
         const loaded = loadState(id);
-        if (email) loaded.profile.email = email;
+        if (email && isValidEmail(email)) loaded.profile.email = email;
         setState(loaded);
       },
       signOut: () => {
@@ -345,11 +396,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       },
       deleteAllData: () => {
         try {
-          window.localStorage.removeItem(storageKey(accountId));
+          // State, scoped drafts/timer, legacy keys and the account pointer.
+          deleteAccountStorage(window.localStorage, accountId, (state?.plans ?? []).map((p) => p.id));
         } catch {
           // ignore
         }
-        setState(createFreshState(accountId, null));
+        const fresh = createFreshState(accountId, null);
+        deletedState.current = fresh;
+        setState(fresh);
       },
     };
   }, [state, accountId]);

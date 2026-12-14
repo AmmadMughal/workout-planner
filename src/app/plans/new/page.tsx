@@ -22,11 +22,11 @@ export default function NewPlanPage() {
   const create = () => {
     const base = cloneId === 'blank' ? null : planFromTemplate(cloneId, weekdayMap);
     const plan = base
-      ? { ...base, id: uid(), name, kind: 'template' as const }
+      ? { ...base, id: uid(), name: name.trim().slice(0, 300), kind: 'template' as const }
       : {
           id: uid(),
           templateId: null,
-          name,
+          name: name.trim().slice(0, 300),
           kind: 'custom' as const,
           weekdayMap: { ...weekdayMap },
           sessions: [],
@@ -48,7 +48,7 @@ export default function NewPlanPage() {
       <PageTitle title="Build a custom plan" sub="Start blank or clone a template, then edit days and exercises in the builder." />
       <Card className="space-y-4">
         <Field label="Plan name">
-          <input value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
+          <input maxLength={300} value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
         </Field>
         <Field label="Start from">
           <select value={cloneId} onChange={(e) => setCloneId(e.target.value)} className={inputCls}>

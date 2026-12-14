@@ -8,6 +8,7 @@ import { Btn, Card, Chip, Field, PageTitle, inputCls } from '@/components/ui';
 import { addDaysISO, formatDateLong, scaleRecipeNutrition, sumNutrition, todayISO, uid } from '@/lib/domain';
 import { RECIPES, getRecipe, suggestableRecipes } from '@/data/recipes';
 import type { FoodLogEntry, PlannedMeal } from '@/lib/types';
+import { boundedFormNumber, safeISODate } from '@/lib/security';
 
 const SLOTS = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
 type Slot = (typeof SLOTS)[number];
@@ -16,7 +17,7 @@ function MealsInner() {
   const { state, update } = useStore();
   const searchParams = useSearchParams();
   const today = todayISO();
-  const date = searchParams.get('date') ?? today;
+  const date = safeISODate(searchParams.get('date'), today);
   const [tab, setTab] = useState<'plan' | 'logged'>('plan');
   const [slotToAdd, setSlotToAdd] = useState<Slot | null>(null);
   const [search, setSearch] = useState('');
@@ -66,8 +67,8 @@ function MealsInner() {
   const addCustom = (slot: Slot) => {
     if (!customLabel.trim()) return;
     const meal: PlannedMeal = {
-      id: uid(), recipeId: null, customLabel: customLabel.trim(), grams: null, servings: 1,
-      nutrition: { kcal: customKcal ? Number(customKcal) : null, proteinG: customProtein ? Number(customProtein) : null, carbG: null, fatG: null },
+      id: uid(), recipeId: null, customLabel: customLabel.trim().slice(0, 500), grams: null, servings: 1,
+      nutrition: { kcal: boundedFormNumber(customKcal, 0, 100000), proteinG: boundedFormNumber(customProtein, 0, 10000), carbG: null, fatG: null },
     };
     update((prev) => ({
       ...prev,
@@ -89,13 +90,14 @@ function MealsInner() {
   const logAsEaten = () => {
     if (!logTarget) return;
     const recipe = logTarget.recipeId ? getRecipe(logTarget.recipeId) : null;
+    const servings = boundedFormNumber(logServings, 0.25, 100) ?? 1;
     const nutrition = recipe
-      ? scaleRecipeNutrition(recipe.perServing, logServings)
+      ? scaleRecipeNutrition(recipe.perServing, servings)
       : logTarget.nutrition;
     const entry: FoodLogEntry = {
       id: uid(), date, slot: logSlot, sourcePlannedMealId: logTarget.id,
       label: logTarget.customLabel ?? recipe?.name ?? 'Custom meal',
-      recipeId: logTarget.recipeId, grams: null, servings: logServings,
+      recipeId: logTarget.recipeId, grams: null, servings,
       nutrition, // snapshot preserved even if the recipe is edited later
       loggedAt: new Date().toISOString(),
     };
@@ -220,7 +222,7 @@ function MealsInner() {
               {slotToAdd === slot && (
                 <div className="mt-3 border-t border-[#CBDAD2] pt-3">
                   <Field label="Search reviewed recipes">
-                    <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="e.g. daal, karahi, salad…" className={inputCls} />
+                    <input type="search" maxLength={100} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="e.g. daal, karahi, salad…" className={inputCls} />
                   </Field>
                   <ul className="mt-2 max-h-72 space-y-1 overflow-auto">
                     {suggestions.map((r) => (
@@ -237,13 +239,13 @@ function MealsInner() {
                   )}
                   <div className="mt-3 grid gap-2 sm:grid-cols-3">
                     <Field label="Or a custom meal">
-                      <input value={customLabel} onChange={(e) => setCustomLabel(e.target.value)} placeholder="e.g. Two eggs and toast" className={inputCls} />
+                      <input maxLength={500} value={customLabel} onChange={(e) => setCustomLabel(e.target.value)} placeholder="e.g. Two eggs and toast" className={inputCls} />
                     </Field>
                     <Field label="Calories (optional)">
-                      <input type="number" value={customKcal} onChange={(e) => setCustomKcal(e.target.value)} className={inputCls} />
+                      <input type="number" min={0} max={100000} value={customKcal} onChange={(e) => setCustomKcal(e.target.value)} className={inputCls} />
                     </Field>
                     <Field label="Protein g (optional)">
-                      <input type="number" value={customProtein} onChange={(e) => setCustomProtein(e.target.value)} className={inputCls} />
+                      <input type="number" min={0} max={10000} value={customProtein} onChange={(e) => setCustomProtein(e.target.value)} className={inputCls} />
                     </Field>
                   </div>
                   <Btn variant="secondary" className="mt-2" disabled={!customLabel.trim()} onClick={() => addCustom(slot)}>Add custom meal</Btn>
@@ -317,7 +319,7 @@ function MealsInner() {
                 </select>
               </Field>
               <Field label="Servings">
-                <input type="number" min={0.25} step={0.25} value={logServings} onChange={(e) => setLogServings(Number(e.target.value))} className={inputCls} />
+                <input type="number" min={0.25} max={100} step={0.25} value={logServings} onChange={(e) => setLogServings(Number(e.target.value))} className={inputCls} />
               </Field>
             </div>
             {!hideCalories && logTarget.recipeId && (

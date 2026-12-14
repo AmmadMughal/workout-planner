@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useStore } from '@/lib/store';
+import { useStore, createFreshState } from '@/lib/store';
+import { safeExportFilename, sanitizeAppState, toCSV } from '@/lib/security';
 import { Btn, Card, PageTitle } from '@/components/ui';
 
 function download(filename: string, content: string, type: string) {
@@ -15,13 +16,6 @@ function download(filename: string, content: string, type: string) {
   URL.revokeObjectURL(url);
 }
 
-function toCSV(rows: Record<string, string | number | null>[]): string {
-  if (rows.length === 0) return '';
-  const headers = Object.keys(rows[0]);
-  const esc = (v: string | number | null) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  return [headers.join(','), ...rows.map((r) => headers.map((h) => esc(r[h])).join(','))].join('\n');
-}
-
 export default function PrivacySettingsPage() {
   const { state, deleteAllData, signOut } = useStore();
   const router = useRouter();
@@ -29,7 +23,9 @@ export default function PrivacySettingsPage() {
   const [deleted, setDeleted] = useState(false);
 
   const exportJSON = () => {
-    download(`workout-planner-export-${state.accountId}.json`, JSON.stringify(state, null, 2), 'application/json');
+    // Export the allowlisted state only, never stray in-memory keys.
+    const clean = sanitizeAppState(state, state.accountId, createFreshState(state.accountId, null));
+    if (clean) download(safeExportFilename('json'), JSON.stringify(clean, null, 2), 'application/json');
   };
 
   const exportCSV = () => {
@@ -50,7 +46,7 @@ export default function PrivacySettingsPage() {
     }));
     const weights = state.weightLog.map((w) => ({ date: w.date, weight_kg: w.kg }));
     download(
-      `workout-planner-export-${state.accountId}.csv`,
+      safeExportFilename('csv'),
       ['# Workout sets', toCSV(sets), '', '# Food log', toCSV(meals), '', '# Weight log', toCSV(weights)].join('\n'),
       'text/csv',
     );
@@ -69,8 +65,10 @@ export default function PrivacySettingsPage() {
       <Card className="mb-4">
         <h2 className="text-lg font-bold">Export your data</h2>
         <p className="mt-1 text-sm text-[#172B29]/70">
-          JSON includes everything (plans, sessions, meals, measurements, settings). CSV includes sets,
-          food log and weight log. Exports are generated on this device — nothing is uploaded.
+          JSON includes everything (plans, sessions, meals, measurements, settings and the email
+          you used for this local profile), so treat the file as private. CSV includes sets, food
+          log and weight log. Exports are generated on this device — nothing is uploaded, and the
+          filename contains no account identifier.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Btn onClick={exportJSON}>Download JSON</Btn>
@@ -91,8 +89,10 @@ export default function PrivacySettingsPage() {
       <Card className="!border-red-300">
         <h2 className="text-lg font-bold text-red-900">Delete all my data</h2>
         <p className="mt-1 text-sm text-[#172B29]/70">
-          This clears everything for this account on this device — plans, sessions, meals, measurements
-          and settings. Exported copies you downloaded yourself are not affected. This cannot be undone.
+          This removes this profile&apos;s stored state, plan drafts and rest timer from this
+          browser — plans, sessions, meals, measurements and settings. Other local profiles and
+          copies you exported yourself are not affected, and the sample demo data is seeded again
+          if you return to the demo. This cannot be undone.
         </p>
         {!confirmDelete ? (
           <Btn variant="danger" className="mt-3" onClick={() => setConfirmDelete(true)}>Delete all my data…</Btn>

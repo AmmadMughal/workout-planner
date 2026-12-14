@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useStore, setCurrentAccountId } from '@/lib/store';
+import { useStore, setCurrentAccountId, resolveAccountIdForEmail } from '@/lib/store';
+import { isValidEmail } from '@/lib/security';
 import { Btn, Card, Field, PageTitle, inputCls } from '@/components/ui';
 
 /**
@@ -18,12 +19,11 @@ export default function SignInPage() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const value = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      setError('Enter a valid email address.');
+    if (!isValidEmail(value)) {
+      setError('Enter a valid email address (254 characters or fewer).');
       return;
     }
-    const accountId = `local-${value.replace(/[^a-z0-9]/g, '-')}`;
-    setAccount(accountId, value);
+    setAccount(resolveAccountIdForEmail(value), value);
     router.push('/onboarding');
   };
 
@@ -36,6 +36,7 @@ export default function SignInPage() {
             <input
               type="email"
               autoComplete="email"
+              maxLength={254}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
@@ -53,9 +54,10 @@ export default function SignInPage() {
           </Btn>
         </form>
         <p className="mt-4 text-sm text-[#172B29]/60">
-          There is no password and no server in this release (v1). Your account is identified by
-          your email on this device only. The planned Supabase backend is not wired in yet — see the
-          README.
+          This is not a secure sign-in: there is no password, no server and no cloud account in
+          this release (v1). The email only picks a local profile in this browser, and it is not
+          verified — anyone who can use this device or browser profile can open that profile and
+          read its data. Do not reuse a sensitive address here if that matters to you.
         </p>
         <p className="mt-2 text-sm">
           Just looking?{' '}

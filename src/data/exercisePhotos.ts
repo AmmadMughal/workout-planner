@@ -1,25 +1,37 @@
-/**
- * Real photographic stills, one per exercise, generated for this app and
- * stored under public/photos/<slug>.jpg. The list is the source of truth:
- * photoPathFor returns a path only for slugs that have a file, so the UI
- * never references a missing image (tested in exerciseDetail.test.ts).
- *
- * Client-safe: no node imports here — the fs check lives in the test.
- */
+import credits from './photoCredits.json';
 
-/** Slugs with a real photo still. Updated as photos are generated. */
-export const PHOTO_SLUGS: Set<string> = new Set<string>([
-  // All 37 PPL exercises (unique slugs) — photorealistic generated stills.
-  'incline-dumbbell-press', 'dumbbell-bench-press', 'dumbbell-shoulder-press', 'lateral-raise',
-  'cable-crossover', 'rope-pushdown', 'overhead-triceps-extension', 'pull-up', 'barbell-row',
-  'wide-grip-lat-pulldown', 'seated-cable-row', 'face-pull', 'barbell-curl', 'hammer-curl',
-  'barbell-squat', 'romanian-deadlift', 'bulgarian-split-squat', 'leg-extension', 'lying-leg-curl',
-  'calf-raise', 'hanging-leg-raise', 'overhead-press', 'barbell-bench-press', 'cable-chest-fly',
-  'dip', 'skull-crushers', 'dumbbell-row', 'close-grip-lat-pulldown', 'rear-delt-fly',
-  'neutral-grip-cable-row', 'barbell-shrugs', 'incline-db-curl', 'cable-crunch', 'leg-press',
-  'hip-thrust', 'walking-lunge', 'plank',
-]);
+/**
+ * Genuine camera photographs only. photoCredits.json is the source of truth:
+ * an exercise photo is displayed only when it has a complete provenance and
+ * licence record. Exercises without an accurately matching licensed photo
+ * fall back to the GIF, live 3D demo, or muscle diagram.
+ */
+export interface PhotoCredit {
+  localPath: string;
+  kind: 'section' | 'exercise';
+  slugOrSection: string;
+  photographer: string;
+  source: string;
+  sourcePage: string;
+  originalImageUrl: string;
+  licence: string;
+  licenceUrl: string;
+  accessed: string;
+  alt: string;
+  notes: string;
+}
+
+export const PHOTO_CREDITS = credits as PhotoCredit[];
+const EXERCISE_PHOTOS = new Map(
+  PHOTO_CREDITS.filter((photo) => photo.kind === 'exercise').map((photo) => [photo.slugOrSection, photo]),
+);
+
+export const PHOTO_SLUGS: Set<string> = new Set(EXERCISE_PHOTOS.keys());
 
 export function photoPathFor(slug: string): string | null {
-  return PHOTO_SLUGS.has(slug) ? `/photos/${slug}.jpg` : null;
+  return EXERCISE_PHOTOS.get(slug)?.localPath ?? null;
+}
+
+export function photoAltFor(slug: string): string | null {
+  return EXERCISE_PHOTOS.get(slug)?.alt ?? null;
 }

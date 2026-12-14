@@ -20,10 +20,11 @@ import {
 } from '@/lib/domain';
 import { getExercise, searchExercises } from '@/data/exercises';
 import { gifPathFor } from '@/lib/exerciseDetail';
-import { photoPathFor } from '@/data/exercisePhotos';
+import { photoAltFor, photoPathFor } from '@/data/exercisePhotos';
 import { MuscleBodyMap } from '@/components/MuscleBodyMap';
 import Image from 'next/image';
 import type { WorkoutSession, WorkoutSet } from '@/lib/types';
+import { boundedFormNumber } from '@/lib/security';
 
 // 3D viewer is client-only and lazy — Three.js never ships on other pages.
 const Exercise3DViewer = dynamic(
@@ -59,8 +60,8 @@ function SetRow({
         <label className="flex items-center gap-1 text-sm">
           Seconds
           <input
-            type="number" min={1} value={set.durationS ?? ''} disabled={!editable}
-            onChange={(e) => onChange({ durationS: e.target.value ? Number(e.target.value) : undefined })}
+            type="number" min={0} max={86400} value={set.durationS ?? ''} disabled={!editable}
+            onChange={(e) => onChange({ durationS: boundedFormNumber(e.target.value, 0, 86400) ?? undefined })}
             className="w-20 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} seconds`}
           />
         </label>
@@ -70,7 +71,7 @@ function SetRow({
             Reps
             <input
               type="number" min={0} max={200} value={set.reps ?? ''} disabled={!editable}
-              onChange={(e) => onChange({ reps: e.target.value ? Number(e.target.value) : undefined })}
+              onChange={(e) => onChange({ reps: boundedFormNumber(e.target.value, 0, 200) ?? undefined })}
               className="w-20 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} reps`}
             />
           </label>
@@ -78,8 +79,8 @@ function SetRow({
             <label className="flex items-center gap-1 text-sm">
               Load (kg{ex?.loadBasis === 'per-hand' ? ' per hand' : ''})
               <input
-                type="number" min={0} step={0.5} value={set.loadKg ?? ''} disabled={!editable}
-                onChange={(e) => onChange({ loadKg: e.target.value ? Number(e.target.value) : undefined })}
+                type="number" min={0} max={2000} step={0.5} value={set.loadKg ?? ''} disabled={!editable}
+                onChange={(e) => onChange({ loadKg: boundedFormNumber(e.target.value, 0, 2000) ?? undefined })}
                 className="w-20 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} load in kilograms`}
               />
             </label>
@@ -88,8 +89,8 @@ function SetRow({
             <label className="flex items-center gap-1 text-sm">
               Assistance (kg)
               <input
-                type="number" min={0} step={0.5} value={set.assistanceKg ?? ''} disabled={!editable}
-                onChange={(e) => onChange({ assistanceKg: e.target.value ? Number(e.target.value) : undefined })}
+                type="number" min={0} max={2000} step={0.5} value={set.assistanceKg ?? ''} disabled={!editable}
+                onChange={(e) => onChange({ assistanceKg: boundedFormNumber(e.target.value, 0, 2000) ?? undefined })}
                 className="w-20 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} assistance in kilograms`}
               />
             </label>
@@ -100,7 +101,7 @@ function SetRow({
         RIR
         <input
           type="number" min={0} max={10} value={set.rir ?? ''} disabled={!editable}
-          onChange={(e) => onChange({ rir: e.target.value ? Number(e.target.value) : undefined })}
+          onChange={(e) => onChange({ rir: boundedFormNumber(e.target.value, 0, 10) ?? undefined })}
           className="w-14 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} reps in reserve`}
         />
       </label>
@@ -398,7 +399,7 @@ export default function WorkoutPage() {
               >
                 <span className="relative h-16 w-[4.5rem] shrink-0 overflow-hidden rounded-lg bg-[#e6efe9]">
                   {photoPathFor(ex.slug) ? (
-                    <Image src={photoPathFor(ex.slug)!} alt={`${ex.name} — photo`} fill sizes="72px" className="object-cover" loading="lazy" />
+                    <Image src={photoPathFor(ex.slug)!} alt={photoAltFor(ex.slug) ?? `${ex.name} photograph`} fill sizes="72px" className="object-cover" loading="lazy" />
                   ) : gifPathFor(ex.slug) ? (
                     <Image src={gifPathFor(ex.slug)!} alt={`${ex.name} — animated demo`} fill sizes="72px" className="object-cover" loading="lazy" />
                   ) : (
@@ -438,8 +439,8 @@ export default function WorkoutPage() {
                     <summary className="cursor-pointer text-sm font-semibold text-[#133632]">View technique</summary>
                     <div className="mt-2">
                       {photoPathFor(ex.slug) && (
-                        <div className="relative mb-2 h-44 overflow-hidden rounded-xl">
-                          <Image src={photoPathFor(ex.slug)!} alt={`${ex.name} — photo still`} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" loading="lazy" />
+                        <div className="relative mb-2 aspect-[16/10] overflow-hidden rounded-xl">
+                          <Image src={photoPathFor(ex.slug)!} alt={photoAltFor(ex.slug) ?? `${ex.name} photograph`} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" loading="lazy" />
                         </div>
                       )}
                       <Exercise3DViewer
@@ -556,7 +557,7 @@ export default function WorkoutPage() {
         <Card className="mt-4">
           <h2 className="text-lg font-bold">Add an exercise</h2>
           <Field label="Search the library">
-            <input type="search" value={addSearch} onChange={(e) => setAddSearch(e.target.value)} placeholder="e.g. row, plank, curl…" className={inputCls} />
+            <input type="search" maxLength={100} value={addSearch} onChange={(e) => setAddSearch(e.target.value)} placeholder="e.g. row, plank, curl…" className={inputCls} />
           </Field>
           {searchResults.length > 0 && (
             <ul className="mt-1 space-y-1">

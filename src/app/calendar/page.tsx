@@ -8,6 +8,7 @@ import { addDaysISO, buildDayRecords, formatDateLong, todayISO, uid } from '@/li
 import { WEEKDAYS } from '@/lib/types';
 import type { DayRecord } from '@/lib/domain';
 import type { DayType, SkipReason } from '@/lib/types';
+import { isValidISODate } from '@/lib/security';
 
 const SKIP_REASONS: SkipReason[] = ['Illness', 'Injury or pain', 'Travel', 'Work or family', 'Low energy', 'Gym closed', 'Other'];
 
@@ -67,7 +68,7 @@ export default function CalendarPage() {
   };
 
   const requestMove = () => {
-    if (!moveDate || !selectedRecord) return;
+    if (!isValidISODate(moveDate) || !selectedRecord) return;
     const target = byDate.get(moveDate);
     const targetType: DayType | undefined = target?.type;
     if (targetType === 'rest') {
@@ -79,7 +80,7 @@ export default function CalendarPage() {
   };
 
   const confirmMove = () => {
-    if (!moveDate || !selectedRecord) return;
+    if (!isValidISODate(moveDate) || !selectedRecord) return;
     const target = byDate.get(moveDate);
     const isSwap = target?.type === 'training' && target.sessionLabel;
     update((prev) => {
@@ -99,7 +100,7 @@ export default function CalendarPage() {
   };
 
   const addPause = () => {
-    if (!pauseFrom || !pauseThrough || pauseThrough < pauseFrom) return;
+    if (!isValidISODate(pauseFrom) || !isValidISODate(pauseThrough) || pauseThrough < pauseFrom) return;
     update((prev) => ({
       ...prev,
       pauses: [...prev.pauses, { id: uid(), fromDate: pauseFrom, throughDate: pauseThrough }],

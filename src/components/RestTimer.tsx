@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Btn } from './ui';
-
-const TIMER_KEY = 'wp:rest-timer';
+import { getCurrentAccountId } from '@/lib/store';
+import { LEGACY_TIMER_KEY, parseStoredTimer, timerStorageKey } from '@/lib/security';
 
 /**
  * Rest timer with a stored deadline, so it survives screen lock / sleep.
@@ -11,10 +11,15 @@ const TIMER_KEY = 'wp:rest-timer';
  */
 export function RestTimer({ defaultSeconds = 90, onDone }: { defaultSeconds?: number; onDone?: () => void }) {
   // Restore a persisted timer (stored deadline survives screen lock / sleep).
+  // Timer state is scoped to the current local profile; a valid legacy
+  // unscoped timer is adopted once and removed on the next save.
+  const [timerKey] = useState(() => timerStorageKey(getCurrentAccountId()));
   const [saved] = useState(() => {
     try {
-      const raw = window.localStorage.getItem(TIMER_KEY);
-      return raw ? (JSON.parse(raw) as { deadline: number; remainingMs: number; paused: boolean }) : null;
+      return (
+        parseStoredTimer(window.localStorage.getItem(timerKey)) ??
+        parseStoredTimer(window.localStorage.getItem(LEGACY_TIMER_KEY))
+      );
     } catch {
       return null;
     }
@@ -54,13 +59,14 @@ export function RestTimer({ defaultSeconds = 90, onDone }: { defaultSeconds?: nu
     if (!running) return;
     try {
       window.localStorage.setItem(
-        TIMER_KEY,
+        timerKey,
         JSON.stringify({ deadline: deadline ?? Date.now() + remainingMs, remainingMs, paused }),
       );
+      window.localStorage.removeItem(LEGACY_TIMER_KEY);
     } catch {
       // ignore
     }
-  }, [running, deadline, remainingMs, paused]);
+  }, [running, deadline, remainingMs, paused, timerKey]);
 
   const start = (seconds: number) => {
     doneRef.current = false;
@@ -86,9 +92,9 @@ export function RestTimer({ defaultSeconds = 90, onDone }: { defaultSeconds?: nu
 
   const extend = (seconds: number) => {
     if (paused) {
-      setRemainingMs((r) => r + seconds * 1000);
+      setRemainingMs((r) => Math.min(86_400_000, r + seconds * 1000));
     } else {
-      setDeadline((d) => (d ?? Date.now()) + seconds * 1000);
+      setDeadline((d) => Math.min(Date.now() + 86_400_000, (d ?? Date.now()) + seconds * 1000));
     }
   };
 
@@ -98,7 +104,8 @@ export function RestTimer({ defaultSeconds = 90, onDone }: { defaultSeconds?: nu
     setPaused(false);
     setRemainingMs(defaultSeconds * 1000);
     try {
-      window.localStorage.removeItem(TIMER_KEY);
+      window.localStorage.removeItem(timerKey);
+      window.localStorage.removeItem(LEGACY_TIMER_KEY);
     } catch {
       // ignore
     }

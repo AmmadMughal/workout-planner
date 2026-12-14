@@ -13,7 +13,7 @@ import { filterExercisesForMode } from '@/lib/homeGym';
 import type { PlanDay, PlanDayExercise, UserPlan, WeekdayMap } from '@/lib/types';
 import { trainingDayCount } from '@/lib/types';
 
-const DRAFT_KEY = (id: string) => `wp:draft:${id}`;
+import { boundedFormNumber, draftStorageKey, isValidISODate, legacyDraftStorageKey, parseStoredDraft } from '@/lib/security';
 
 export default function PlanEditPage() {
   const params = useParams();
@@ -37,10 +37,13 @@ export default function PlanEditPage() {
   const [draftLoadedFor, setDraftLoadedFor] = useState<string | null>(null);
   if (plan && draftLoadedFor !== plan.id) {
     setDraftLoadedFor(plan.id);
-    let loaded: { weekdayMap: WeekdayMap; sessions: PlanDay[]; savedAt: string } | null = null;
+    let loaded = null as ReturnType<typeof parseStoredDraft>;
     try {
-      const raw = window.localStorage.getItem(DRAFT_KEY(plan.id));
-      if (raw) loaded = JSON.parse(raw) as { weekdayMap: WeekdayMap; sessions: PlanDay[]; savedAt: string };
+      // Account-scoped, allowlist-sanitized; a valid legacy draft for this
+      // profile's own plan is adopted once. Corrupt drafts fall back.
+      loaded =
+        parseStoredDraft(window.localStorage.getItem(draftStorageKey(state.accountId, plan.id))) ??
+        parseStoredDraft(window.localStorage.getItem(legacyDraftStorageKey(plan.id)));
     } catch {
       // corrupted draft — fall back to the plan
     }
@@ -56,7 +59,8 @@ export default function PlanEditPage() {
     saveTimer.current = setTimeout(() => {
       try {
         const savedAt = new Date().toISOString();
-        window.localStorage.setItem(DRAFT_KEY(plan.id), JSON.stringify({ weekdayMap, sessions, savedAt }));
+        window.localStorage.setItem(draftStorageKey(state.accountId, plan.id), JSON.stringify({ weekdayMap, sessions, savedAt }));
+        window.localStorage.removeItem(legacyDraftStorageKey(plan.id));
         setDraftSavedAt(savedAt);
       } catch {
         // ignore
@@ -65,7 +69,7 @@ export default function PlanEditPage() {
     return () => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
-  }, [weekdayMap, sessions, plan]);
+  }, [weekdayMap, sessions, plan, state.accountId]);
 
   const daysOn = weekdayMap ? trainingDayCount(weekdayMap) : 0;
   const fitIssue = template && weekdayMap ? (templateFits(template, daysOn) ? null : `${template.name} needs ${template.minDays}–${template.maxDays} training days — you have ${daysOn} on.`) : null;
@@ -140,7 +144,7 @@ export default function PlanEditPage() {
   };
 
   const publish = () => {
-    if (!weekdayMap || !sessions) return;
+    if (!weekdayMap || !sessions || !isValidISODate(effectiveFrom)) return;
     const next = applyWeekdayMapToPlan(plan, weekdayMap, effectiveFrom);
     next.sessions = sessions;
     update((prev) => ({
@@ -148,7 +152,8 @@ export default function PlanEditPage() {
       plans: prev.plans.map((p) => (p.id === plan.id ? next : p)),
     }));
     try {
-      window.localStorage.removeItem(DRAFT_KEY(plan.id));
+      window.localStorage.removeItem(draftStorageKey(state.accountId, plan.id));
+      window.localStorage.removeItem(legacyDraftStorageKey(plan.id));
     } catch {
       // ignore
     }
@@ -202,6 +207,7 @@ export default function PlanEditPage() {
                 <div>
                   <input
                     value={day.label}
+                    maxLength={200}
                     onChange={(e) => renameDay(day.id, e.target.value)}
                     aria-label={`Session ${di + 1} label`}
                     className="w-48 rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-bold hover:border-[#CBDAD2] focus:border-[#133632]"
@@ -231,16 +237,16 @@ export default function PlanEditPage() {
                         </div>
                         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                           <Field label="Working sets">
-                            <input type="number" min={1} max={8} value={pe.workingSets} onChange={(e) => updateExercise(day.id, pe.id, { workingSets: Number(e.target.value) })} className={inputCls} />
+                            <input type="number" min={1} max={50} value={pe.workingSets} onChange={(e) => updateExercise(day.id, pe.id, { workingSets: boundedFormNumber(e.target.value, 1, 50) ?? 1 })} className={inputCls} />
                           </Field>
                           <Field label="Reps min">
-                            <input type="number" min={1} max={50} value={pe.repsMin} onChange={(e) => updateExercise(day.id, pe.id, { repsMin: Number(e.target.value) })} className={inputCls} />
+                            <input type="number" min={0} max={1000} value={pe.repsMin} onChange={(e) => updateExercise(day.id, pe.id, { repsMin: boundedFormNumber(e.target.value, 0, 1000) ?? 0 })} className={inputCls} />
                           </Field>
                           <Field label="Reps max">
-                            <input type="number" min={1} max={50} value={pe.repsMax} onChange={(e) => updateExercise(day.id, pe.id, { repsMax: Number(e.target.value) })} className={inputCls} />
+                            <input type="number" min={0} max={1000} value={pe.repsMax} onChange={(e) => updateExercise(day.id, pe.id, { repsMax: boundedFormNumber(e.target.value, 0, 1000) ?? 0 })} className={inputCls} />
                           </Field>
                           <Field label="Rest (sec)">
-                            <input type="number" min={0} max={600} step={15} value={pe.restSeconds} onChange={(e) => updateExercise(day.id, pe.id, { restSeconds: Number(e.target.value) })} className={inputCls} />
+                            <input type="number" min={0} max={7200} step={15} value={pe.restSeconds} onChange={(e) => updateExercise(day.id, pe.id, { restSeconds: boundedFormNumber(e.target.value, 0, 7200) ?? 0 })} className={inputCls} />
                           </Field>
                         </div>
                         {alts.length > 0 && (
@@ -258,7 +264,7 @@ export default function PlanEditPage() {
                   })}
                   <div>
                     <Field label="Add an exercise to this day">
-                      <input type="search" value={addSearch} onChange={(e) => setAddSearch(e.target.value)} placeholder="Search the library — e.g. row, squat…" className={inputCls} />
+                      <input type="search" maxLength={100} value={addSearch} onChange={(e) => setAddSearch(e.target.value)} placeholder="Search the library — e.g. row, squat…" className={inputCls} />
                     </Field>
                     {searchResults.length > 0 && (
                       <ul className="mt-1 space-y-1">

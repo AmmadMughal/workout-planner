@@ -7,7 +7,7 @@ import { useParams } from 'next/navigation';
 import { getExercise } from '@/data/exercises';
 import Image from 'next/image';
 import { gifPathFor, getExerciseDetail } from '@/lib/exerciseDetail';
-import { photoPathFor } from '@/data/exercisePhotos';
+import { photoAltFor, photoPathFor } from '@/data/exercisePhotos';
 import { homeAlternativeFor, isHomeFriendly } from '@/lib/homeGym';
 import { DosDonts } from '@/components/DosDonts';
 import { MuscleBodyMap } from '@/components/MuscleBodyMap';
@@ -91,9 +91,9 @@ export default function ExerciseDetailPage() {
       <Card className="mb-4">
         <h2 className="mb-3 text-lg font-bold">{gif ? 'How to do it — animated GIF' : 'How to do it — 3D demo'}</h2>
         {photo && (
-          <div className="relative mb-3 h-64 overflow-hidden rounded-2xl sm:h-80">
-            <Image src={photo} alt={`${ex.name} — a lifter performing the movement with correct form`} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" priority />
-            <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2.5 py-1 text-xs font-bold text-white">Real photo — correct form</span>
+          <div className="relative mb-3 aspect-[4/3] overflow-hidden rounded-2xl sm:aspect-[16/10]">
+            <Image src={photo} alt={photoAltFor(ex.slug) ?? `${ex.name} photograph`} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" priority />
+            <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2.5 py-1 text-xs font-bold text-white">Genuine photograph</span>
           </div>
         )}
         {gif && frame === undefined ? (
