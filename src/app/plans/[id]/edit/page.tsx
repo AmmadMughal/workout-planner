@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useStore, applyWeekdayMapToPlan, activePlan } from '@/lib/store';
-import { Btn, Card, Chip, Field, PageTitle, inputCls } from '@/components/ui';
+import { Btn, BtnLink, Card, Chip, Field, PageTitle, inputCls } from '@/components/ui';
 import { DayTypePicker } from '@/components/DayTypePicker';
 import { addDaysISO, deriveWeekSchedule, templateFits, todayISO, uid, weekStartISO } from '@/lib/domain';
 import { TEMPLATES, getTemplate } from '@/data/templates';
@@ -27,6 +27,7 @@ export default function PlanEditPage() {
   const [sessions, setSessions] = useState<PlanDay[] | null>(null);
   const [effectiveFrom, setEffectiveFrom] = useState(addDaysISO(todayISO(), 1));
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
+  const [draftFailed, setDraftFailed] = useState(false);
   const [openDay, setOpenDay] = useState<string | null>(null);
   const [addSearch, setAddSearch] = useState('');
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -62,8 +63,10 @@ export default function PlanEditPage() {
         window.localStorage.setItem(draftStorageKey(state.accountId, plan.id), JSON.stringify({ weekdayMap, sessions, savedAt }));
         window.localStorage.removeItem(legacyDraftStorageKey(plan.id));
         setDraftSavedAt(savedAt);
+        setDraftFailed(false);
       } catch {
-        // ignore
+        // Say so rather than leaving an old "autosaved" time on screen.
+        setDraftFailed(true);
       }
     }, 600);
     return () => {
@@ -166,8 +169,15 @@ export default function PlanEditPage() {
 
   return (
     <div>
-      <PageTitle title={`Edit — ${plan.name}`} sub="Change any day, session or exercise. Drafts autosave; Review & save publishes from the date you choose." />
-      {draftSavedAt && <p className="mb-3 text-sm text-[#172B29]/60">Draft autosaved {new Date(draftSavedAt).toLocaleTimeString()}.</p>}
+      <PageTitle title={`Edit — ${plan.name}`} sub="Change any day, session or exercise. Drafts save in this browser when it allows storage; Review & save applies them from the date you choose." />
+      {draftFailed ? (
+        <p role="alert" className="mb-3 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+          This browser refused to store the draft, so these edits are only in this tab. Review and
+          save them, or export your data, before closing it.
+        </p>
+      ) : draftSavedAt ? (
+        <p className="mb-3 text-sm text-[#172B29]/60">Draft saved in this browser at {new Date(draftSavedAt).toLocaleTimeString()}.</p>
+      ) : null}
 
       <h2 className="mb-2 text-lg font-bold">1 · Your week</h2>
       <DayTypePicker value={weekdayMap} onChange={setWeekdayMap} />
@@ -186,7 +196,7 @@ export default function PlanEditPage() {
             {alternatives.map((t) => (
               <li key={t.id}>
                 <Link href={`/plans/template/${t.id}`} className="font-semibold text-[#133632] underline">{t.name}</Link>
-                {' '}— {t.minDays === t.maxDays ? `${t.minDays} days/week` : `${t.minDays}–${t.maxDays} days/week`} · ~{t.durationMin} min
+                {' '}— {t.minDays === t.maxDays ? `${t.minDays} days/week` : `${t.minDays}–${t.maxDays} days/week`} · about {t.durationMin} min
               </li>
             ))}
           </ul>
@@ -203,14 +213,14 @@ export default function PlanEditPage() {
           const open = openDay === day.id;
           return (
             <Card key={day.id}>
-              <div className="flex items-center justify-between gap-2">
-                <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
                   <input
                     value={day.label}
                     maxLength={200}
                     onChange={(e) => renameDay(day.id, e.target.value)}
                     aria-label={`Session ${di + 1} label`}
-                    className="w-48 rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-bold hover:border-[#CBDAD2] focus:border-[#133632]"
+                    className="min-h-[44px] w-full max-w-64 rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-bold hover:border-[#CBDAD2] focus:border-[#133632]"
                   />
                   <p className="text-sm text-[#172B29]/60">{day.exercises.length} exercises</p>
                 </div>
@@ -225,8 +235,8 @@ export default function PlanEditPage() {
                     const alts = ex?.alternatives.map((s) => getExercise(s)).filter(Boolean) ?? [];
                     return (
                       <div key={pe.id} className="rounded-xl border border-[#CBDAD2] p-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <Link href={`/exercises/${pe.exerciseSlug}`} className="font-semibold text-[#133632] underline-offset-2 hover:underline">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <Link href={`/exercises/${pe.exerciseSlug}`} className="flex min-h-[44px] min-w-0 flex-1 items-center font-semibold text-[#133632] underline-offset-2 hover:underline">
                             {ex?.name ?? pe.exerciseSlug}
                           </Link>
                           <div className="flex gap-1">
@@ -250,7 +260,7 @@ export default function PlanEditPage() {
                           </Field>
                         </div>
                         {alts.length > 0 && (
-                          <Field label="Replace with a reviewed alternative">
+                          <Field label="Replace with a suggested alternative">
                             <select value="" onChange={(e) => { if (e.target.value) replaceExercise(day.id, pe.id, e.target.value); }} className={inputCls}>
                               <option value="">Keep current exercise</option>
                               {alts.map((a) => (
@@ -270,8 +280,8 @@ export default function PlanEditPage() {
                       <ul className="mt-1 space-y-1">
                         {searchResults.map((r) => (
                           <li key={r.slug}>
-                            <button type="button" onClick={() => addExerciseToDay(day.id, r.slug)} className="flex min-h-[44px] w-full items-center justify-between rounded-lg border border-[#CBDAD2] bg-white px-3 text-left text-sm font-semibold hover:bg-[#F7FAF7]">
-                              <span>{r.name}</span>
+                            <button type="button" onClick={() => addExerciseToDay(day.id, r.slug)} className="flex min-h-[44px] w-full flex-wrap items-center justify-between gap-x-2 gap-y-0.5 rounded-lg border border-[#CBDAD2] bg-white px-3 py-2 text-left text-sm font-semibold hover:bg-[#F7FAF7]">
+                              <span className="min-w-0">{r.name}</span>
                               <span className="text-[#172B29]/60">{r.primaryMuscles.join(', ')}</span>
                             </button>
                           </li>
@@ -292,7 +302,7 @@ export default function PlanEditPage() {
           <input type="date" value={effectiveFrom} min={addDaysISO(todayISO(), 1)} onChange={(e) => setEffectiveFrom(e.target.value)} className={inputCls} />
         </Field>
         <p className="mt-1 text-sm text-[#172B29]/60">
-          Future occurrences regenerate from this date. Already started or completed sessions stay pinned.
+          Future days are rebuilt from this date. Sessions you already started or completed stay as they were.
         </p>
         <h3 className="mt-4 font-bold">Affected dates (next 7 days from {effectiveFrom})</h3>
         <ul className="mt-2 space-y-1 text-sm">
@@ -304,7 +314,7 @@ export default function PlanEditPage() {
         </ul>
         <div className="mt-4 flex flex-wrap gap-2">
           <Btn onClick={() => setReviewOpen(true)}>Review &amp; save</Btn>
-          <Link href={`/plans/${plan.id}`}><Btn variant="secondary">Cancel</Btn></Link>
+          <BtnLink href={`/plans/${plan.id}`} variant="secondary">Cancel</BtnLink>
         </div>
         {reviewOpen && (
           <div className="mt-4 rounded-xl bg-[#e6efe9] p-4">
@@ -312,9 +322,9 @@ export default function PlanEditPage() {
               Publish these changes from {effectiveFrom}? {affected.filter((a) => a.changed).length} of the next 7 days change.
             </p>
             <p className="mt-1 text-sm text-[#172B29]/70">
-              Your logged history and pinned sessions are untouched. A new schedule segment starts on {effectiveFrom}.
+              Your logged history is untouched. The new schedule starts on {effectiveFrom}.
             </p>
-            <div className="mt-3 flex gap-2">
+            <div className="mt-3 flex flex-wrap gap-2">
               <Btn onClick={publish}>Publish changes</Btn>
               <Btn variant="secondary" onClick={() => setReviewOpen(false)}>Keep editing</Btn>
             </div>

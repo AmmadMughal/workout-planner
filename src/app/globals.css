@@ -26,6 +26,62 @@
 
 html {
   font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ---- No horizontal scrolling, anywhere ----
+   The root fixes live in the components (wrapping grids, min-w-0 flex
+   children, short calendar labels, stacked rows); this block is the
+   backstop. `clip` (unlike `hidden`) creates no scroll container, so
+   sticky headers keep working. `overflow-wrap: anywhere` is inherited,
+   so a long unbroken plan name, email, URL or account id wraps instead
+   of widening the page, and it also shrinks flex/grid min-content. */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  overflow-wrap: anywhere;
+}
+
+img,
+video,
+canvas,
+svg,
+iframe {
+  max-width: 100%;
+}
+
+/* Future exercise videos: never wider than their card, keep aspect. */
+video {
+  height: auto;
+  display: block;
+}
+
+input,
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
+table {
+  max-width: 100%;
+}
+
+pre,
+code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Disclosure rows are tap targets too. */
+summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -63,9 +119,13 @@ textarea,
 
 /* ---- Motion system (all animations respect prefers-reduced-motion below) ---- */
 
+/* Ends at transform: none and runs fill-mode backwards on purpose — a
+   retained transform (Chrome keeps an identity matrix under `both`) makes
+   the page wrapper the containing block for fixed elements, parking
+   dialogs at the bottom of the page, not the viewport. */
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes fade-in {
@@ -116,7 +176,7 @@ textarea,
 
 @keyframes pop-in {
   0% { opacity: 0; transform: scale(0.92); }
-  100% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: none; }
 }
 
 @keyframes ring-spin {
@@ -124,7 +184,7 @@ textarea,
 }
 
 .animate-fade-up {
-  animation: fade-up 0.5s ease both;
+  animation: fade-up 0.5s ease backwards;
 }
 
 .animate-fade-in {
@@ -132,7 +192,7 @@ textarea,
 }
 
 .animate-pop-in {
-  animation: pop-in 0.35s ease both;
+  animation: pop-in 0.35s ease backwards;
 }
 
 .animate-float {
@@ -194,16 +254,17 @@ textarea,
   pointer-events: none;
 }
 
-/* Marquee strip: seamless left scroll (two identical spans, -50% shift). */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-.marquee-track {
-  display: inline-block;
-  animation: marquee 28s linear infinite;
-}
+/* Charts and rings carry their own colours in both themes — a deep-green
+   stroke on charcoal cards was effectively invisible in the default dark
+   theme. */
+.progress-ring-track { stroke: #e6efe9; }
+.progress-ring-value { stroke: #133632; }
+.progress-ring-text { fill: #172b29; }
+.chart-bar { background-color: #133632; }
+.theme-dark .progress-ring-track { stroke: #2a2a2a; }
+.theme-dark .progress-ring-value { stroke: #22c55e; }
+.theme-dark .progress-ring-text { fill: #f5f5f5; }
+.theme-dark .chart-bar { background-color: #22c55e; }
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -212,9 +273,6 @@ textarea,
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-  .marquee-track {
-    animation: none !important;
   }
 }
 

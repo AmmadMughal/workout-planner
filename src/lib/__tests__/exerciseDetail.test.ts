@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { EXERCISES } from '@/data/exercises';
 import type { Muscle } from '@/data/exercises';
@@ -9,70 +9,80 @@ import { PHOTO_SLUGS, photoPathFor } from '@/data/exercisePhotos';
 
 const ROOT = path.resolve(__dirname, '../../..');
 
-describe('exercise detail content (FitnessProgrammer-style pages)', () => {
-  it('every exercise has a target muscle, >=1 synergist, >=1 stabilizer and >=3 FAQs', () => {
+describe('exercise detail content (catalogue-derived only)', () => {
+  it('overview, steps and roles come from the catalogue entry', () => {
     for (const ex of EXERCISES) {
       const d = getExerciseDetail(ex);
-      expect(d.roles.target, `${ex.slug} target`).toBeTruthy();
-      expect(d.roles.synergists.length, `${ex.slug} synergists`).toBeGreaterThanOrEqual(1);
-      expect(d.roles.stabilizers.length, `${ex.slug} stabilizers`).toBeGreaterThanOrEqual(1);
-      expect(d.faqs.length, `${ex.slug} faqs`).toBeGreaterThanOrEqual(3);
-      expect(d.steps.length, `${ex.slug} steps`).toBeGreaterThanOrEqual(3);
-      expect(d.benefits.length, `${ex.slug} benefits`).toBeGreaterThanOrEqual(3);
-      expect(d.overview, `${ex.slug} overview`).toContain(ex.primaryMuscles[0]);
-      expect(d.mistakes.length, `${ex.slug} mistakes`).toBe(ex.mistakes.length);
-      for (const m of d.mistakes) expect(m.why.length, `${ex.slug} why`).toBeGreaterThan(10);
+      expect(d.roles.target, `${ex.slug} target`).toBe(ex.primaryMuscles[0]);
+      expect(d.roles.synergists, `${ex.slug} synergists`).toEqual(
+        [...ex.primaryMuscles.slice(1), ...ex.secondaryMuscles].filter((m) => m !== ex.primaryMuscles[0]),
+      );
+      expect(d.overview, `${ex.slug} overview`).toContain(ex.name);
+      expect(d.overview.toLowerCase(), `${ex.slug} overview muscle`).toContain(ex.primaryMuscles[0].toLowerCase());
+      expect(d.tips, `${ex.slug} tips`).toEqual(ex.cues);
+      expect(d.mistakes.map((m) => m.mistake), `${ex.slug} mistakes`).toEqual(ex.donts);
     }
   });
 
-  it('muscle roles do not overlap between target, synergists and stabilizers', () => {
+  it('claims no unauthored muscle roles, benefits, routine, FAQs or mistake explanations', () => {
     for (const ex of EXERCISES) {
-      const r = getExerciseDetail(ex).roles;
-      const all = [r.target, ...r.synergists, ...r.dynamicStabilizers, ...r.stabilizers];
-      expect(new Set(all).size, ex.slug).toBe(all.length);
+      const d = getExerciseDetail(ex);
+      expect(d.roles.dynamicStabilizers, ex.slug).toEqual([]);
+      expect(d.roles.stabilizers, ex.slug).toEqual([]);
+      expect(d.roles.antagonistStabilizers, ex.slug).toEqual([]);
+      expect(d.benefits, ex.slug).toEqual([]);
+      expect(d.faqs, ex.slug).toEqual([]);
+      expect(d.routine, ex.slug).toBeNull();
+      for (const m of d.mistakes) expect(m.why, ex.slug).toBe('');
     }
   });
 
-  it('routine variants exist for every exercise', () => {
+  it('generated copy makes no medical, compound or pattern-template claims', () => {
+    const banned = /compound|shoulder health|joint health|protects the lower back|safe to do (daily|often)|easy on the joints|step target|posterior chain|back width|same movement pattern|injury risk|blood pressure/i;
     for (const ex of EXERCISES) {
-      const r = getExerciseDetail(ex).routine;
-      for (const v of [r.beginner, r.hypertrophy, r.strength]) {
-        expect(v.sets, `${ex.slug} sets`).toBeTruthy();
-        expect(v.reps, `${ex.slug} reps`).toBeTruthy();
-        expect(v.rest, `${ex.slug} rest`).toBeTruthy();
-      }
+      const d = getExerciseDetail(ex);
+      const generated = [d.overview, ...d.benefits, ...d.faqs.flatMap((f) => [f.q, f.a])].join(' ');
+      expect(banned.test(generated), `${ex.slug}: ${generated}`).toBe(false);
     }
+    // Isolation and machine exercises are not described as presses, rows, squats or hinges.
+    const overview = (slug: string) => getExerciseDetail(EXERCISES.find((e) => e.slug === slug)!).overview;
+    expect(overview('lateral-raise')).not.toMatch(/press/i);
+    expect(overview('biceps-curl')).not.toMatch(/row|back/i);
+    expect(overview('leg-curl')).not.toMatch(/hinge|floor/i);
+    expect(overview('leg-extension')).not.toMatch(/squat/i);
+    expect(overview('pallof-press')).not.toMatch(/twist|rotation/i);
+    expect(overview('childs-pose')).toMatch(/mobility or stretch/);
   });
 
-  it('related exercises never include the exercise itself', () => {
+  it('steps are sequential: setup, start, cues, end, then return or other side', () => {
+    for (const ex of EXERCISES) {
+      const steps = getExerciseDetail(ex).steps;
+      expect(steps[0], ex.slug).toBe(`Setup: ${ex.setup}`);
+      expect(steps[1], ex.slug).toBe(`Starting position: ${ex.startDescription}`);
+      expect(steps, ex.slug).toContain(`End position: ${ex.endDescription}`);
+      for (const cue of ex.cues) expect(steps, `${ex.slug} cue`).toContain(cue);
+      expect(new Set(steps).size, `${ex.slug} no repeated steps`).toBe(steps.length);
+      expect(steps.filter((s) => s.startsWith('Starting position')).length, ex.slug).toBe(1);
+    }
+    const row = getExerciseDetail(EXERCISES.find((e) => e.slug === 'dumbbell-row')!);
+    expect(row.steps.at(-1)).toMatch(/other side/);
+    expect(row.roles.target).toBe('Lats');
+  });
+
+  it('related exercises share catalogue muscles, never include itself, and no GIF is published', () => {
     for (const ex of EXERCISES) {
       const rel = getExerciseDetail(ex).related;
       expect(rel.length, ex.slug).toBeLessThanOrEqual(4);
       expect(rel.map((r) => r.slug), ex.slug).not.toContain(ex.slug);
+      for (const r of rel) {
+        const shared = [...r.primaryMuscles, ...r.secondaryMuscles].some((m) =>
+          [...ex.primaryMuscles, ...ex.secondaryMuscles].includes(m),
+        );
+        expect(shared, `${ex.slug} -> ${r.slug}`).toBe(true);
+      }
+      expect(gifPathFor(ex.slug), ex.slug).toBeNull();
     }
-  });
-
-  it('the bent-over dumbbell row matches the reference anatomy', () => {
-    const row = EXERCISES.find((e) => e.slug === 'dumbbell-row');
-    expect(row).toBeDefined();
-    const roles = getExerciseDetail(row!).roles;
-    expect(roles.target).toBe('Lats');
-    expect(roles.synergists).toContain('Biceps');
-    expect(roles.stabilizers).toContain('Lower back');
-    expect(roles.stabilizers).toContain('Hamstrings');
-    expect(roles.antagonistStabilizers).toContain('Abs');
-  });
-
-  it('how-to steps never repeat the starting position twice', () => {
-    for (const ex of EXERCISES) {
-      const steps = getExerciseDetail(ex).steps;
-      expect(steps.length, ex.slug).toBeGreaterThanOrEqual(3);
-      const starts = steps.filter((s) => s.toLowerCase().startsWith('starting position'));
-      expect(starts.length, ex.slug).toBeLessThanOrEqual(1);
-    }
-    const row = getExerciseDetail(EXERCISES.find((e) => e.slug === 'dumbbell-row')!);
-    expect(row.steps.filter((s) => s.toLowerCase().startsWith('starting position'))).toHaveLength(1);
-    expect(row.overview).toContain('Lats');
+    expect(RENDERED_GIF_SLUGS).toEqual([]);
   });
 });
 
@@ -124,10 +134,10 @@ describe('hero and supporting photos', () => {
     expect(landing).toContain('/meal-healthy.jpg');
   });
 
-  it('every GIF referenced by the app actually exists on disk', () => {
-    for (const slug of RENDERED_GIF_SLUGS) {
-      expect(gifPathFor(slug), slug).toBe(`/gifs/${slug}.gif`);
-      expect(existsSync(path.join(ROOT, 'public/gifs', `${slug}.gif`)), slug).toBe(true);
-    }
+  it('the app-rendered GIFs are retired: no GIF assets are served', () => {
+    // They were renders of the procedural 3D model and inherited its wrong
+    // movements. Genuine video (videoCredits.test.ts) replaced them.
+    const dir = path.join(ROOT, 'public/gifs');
+    expect(existsSync(dir) ? readdirSync(dir) : []).toEqual([]);
   });
 });

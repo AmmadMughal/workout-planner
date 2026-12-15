@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { useStore, activePlan } from '@/lib/store';
-import { Btn, Card, Chip, PageTitle } from '@/components/ui';
+import { Btn, BtnLink, Card, Chip, PageTitle } from '@/components/ui';
 import { DayTabPills } from '@/components/DayTabPills';
 import { templatesForMode } from '@/data/templates';
 import Image from 'next/image';
 import { ModeToggle } from '@/components/ModeToggle';
-import { templateFitMessage, templateFits } from '@/lib/domain';
+import { formatDateLong, templateFitMessage, templateFits } from '@/lib/domain';
 import { trainingDayCount } from '@/lib/types';
 
 export default function PlansPage() {
@@ -19,12 +19,12 @@ export default function PlansPage() {
 
   return (
     <div>
-      <PageTitle title="Plan" sub="Your active plan, templates and custom plans. Days are fully dynamic — change any weekday in Edit schedule." />
+      <PageTitle title="Plan" sub="Your active plan, templates and custom plans. Change any weekday in Edit schedule." />
       <DayTabPills />
       <div className="mb-4 flex flex-wrap gap-2">
-        <Link href="/plans/new"><Btn>Build a custom plan</Btn></Link>
-        <Link href="/calendar"><Btn variant="secondary">Calendar</Btn></Link>
-        <Link href="/exercises"><Btn variant="secondary">Exercise library</Btn></Link>
+        <BtnLink href="/plans/new">Build a custom plan</BtnLink>
+        <BtnLink href="/calendar" variant="secondary">Calendar</BtnLink>
+        <BtnLink href="/exercises" variant="secondary">Exercise library</BtnLink>
       </div>
 
       <div className="mb-4">
@@ -36,26 +36,26 @@ export default function PlansPage() {
 
       {plan ? (
         <Card className="mb-6">
-          <div className="flex items-start justify-between gap-2">
-            <div>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
               <h2 className="text-xl font-bold">{plan.name}</h2>
               <p className="text-sm text-[#172B29]/70">
-                Active since {plan.effectiveFrom} · {daysOn} training day{daysOn === 1 ? '' : 's'} on · {plan.sessions.length} sessions in rotation
+                Active since {formatDateLong(plan.effectiveFrom)} · {daysOn} training day{daysOn === 1 ? '' : 's'} on · {plan.sessions.length} sessions in rotation
               </p>
             </div>
             <Chip tone="good">Active</Chip>
           </div>
           <ul className="mt-3 space-y-1">
             {plan.sessions.map((s) => (
-              <li key={s.id} className="flex justify-between gap-2 border-b border-[#CBDAD2]/60 pb-1 text-sm last:border-0">
-                <span className="font-semibold">{s.label}</span>
-                <span className="text-[#172B29]/60">{s.exercises.length} exercises</span>
+              <li key={s.id} className="flex flex-wrap justify-between gap-x-2 gap-y-0.5 border-b border-[#CBDAD2]/60 pb-1 text-sm last:border-0">
+                <span className="min-w-0 font-semibold">{s.label}</span>
+                <span className="shrink-0 text-[#172B29]/60">{s.exercises.length} exercises</span>
               </li>
             ))}
           </ul>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href={`/plans/${plan.id}`}><Btn>View plan</Btn></Link>
-            <Link href={`/plans/${plan.id}/edit`}><Btn variant="secondary">Edit schedule &amp; sessions</Btn></Link>
+            <BtnLink href={`/plans/${plan.id}`}>View plan</BtnLink>
+            <BtnLink href={`/plans/${plan.id}/edit`} variant="secondary">Edit schedule &amp; sessions</BtnLink>
           </div>
         </Card>
       ) : (
@@ -70,7 +70,10 @@ export default function PlansPage() {
           <h2 className="text-lg font-bold">Archived plans</h2>
           <ul className="mt-2 space-y-1 text-sm text-[#172B29]/70">
             {state.plans.filter((p) => p.archivedAt).map((p) => (
-              <li key={p.id}>{p.name} — archived {p.archivedAt}</li>
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span className="min-w-0">{p.name} — archived {formatDateLong(p.archivedAt!.slice(0, 10))}</span>
+                <Link href={`/plans/${p.id}`} className="flex min-h-[44px] items-center font-semibold text-[#133632] underline">View</Link>
+              </li>
             ))}
           </ul>
         </Card>
@@ -78,8 +81,9 @@ export default function PlansPage() {
 
       <h2 className="mb-3 text-lg font-bold">Templates</h2>
       <p className="mb-3 text-sm text-[#172B29]/70">
-        Fit is checked against your current days on ({daysOn} training). If a template needs more days
-        than you have on, a compatible lower-frequency alternative is shown instead of silently breaking.
+        Fit is checked against your current days on ({daysOn} training), and a template that needs
+        more days says so. Starting loads inside templates are examples in kilograms to change, not
+        a prescription.
       </p>
       <div className="space-y-3">
         {templates.map((t) => {
@@ -93,22 +97,22 @@ export default function PlansPage() {
             : '/gym-dumbbells.jpg';
           return (
             <Card key={t.id} className="overflow-hidden !p-0">
-              <div className="relative h-28 overflow-hidden sm:h-32">
-                <Image src={photo} alt={`${t.name} — training photo`} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" loading="lazy" />
+              <div className="relative min-h-28 overflow-hidden sm:min-h-32">
+                <Image src={photo} alt="" fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" loading="lazy" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" aria-hidden="true" />
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
-                  <h3 className="text-xl font-extrabold text-white drop-shadow">{t.name}</h3>
+                <div className="relative flex min-h-28 flex-wrap items-end justify-between gap-2 p-4 sm:min-h-32">
+                  <h3 className="min-w-0 text-xl font-extrabold text-white drop-shadow">{t.name}</h3>
                   {fits ? <Chip tone="good">Fits your days</Chip> : <Chip tone="warn">Needs more days</Chip>}
                 </div>
               </div>
               <div className="p-4">
                 <p className="text-sm text-[#172B29]/70">{t.description}</p>
                 <p className="mt-1 text-sm">
-                  {t.minDays === t.maxDays ? `${t.minDays} days/week` : `${t.minDays}–${t.maxDays} days/week`} · ~{t.durationMin} min · {t.experience.join(', ')} · {t.equipment.join(', ')}
+                  {t.minDays === t.maxDays ? `${t.minDays} days/week` : `${t.minDays}–${t.maxDays} days/week`} · about {t.durationMin} min · {t.experience.join(', ')} · {t.equipment.join(', ')}
                 </p>
                 {!fits && msg && <p className="mt-1 text-sm font-semibold text-amber-800">{msg}</p>}
                 <div className="mt-3">
-                  <Link href={`/plans/template/${t.id}`}><Btn variant="secondary">Preview</Btn></Link>
+                  <BtnLink href={`/plans/template/${t.id}`} variant="secondary">Preview</BtnLink>
                 </div>
               </div>
             </Card>

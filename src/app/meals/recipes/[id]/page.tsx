@@ -5,8 +5,14 @@ import { useParams, useRouter } from 'next/navigation';
 import { useStore } from '@/lib/store';
 import { Btn, Card, Chip, PageTitle } from '@/components/ui';
 import { getRecipe } from '@/data/recipes';
-import { scaleRecipeNutrition, todayISO, uid } from '@/lib/domain';
+import { todayISO, uid } from '@/lib/domain';
 import type { PlannedMeal } from '@/lib/types';
+
+/** "high-protein" reads as data; "High protein" reads as a label. */
+function label(tag: string): string {
+  const words = tag.replace(/-/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
 
 export default function RecipeDetailPage() {
   const params = useParams();
@@ -17,7 +23,13 @@ export default function RecipeDetailPage() {
   const hideCalories = state.profile.hideCalories;
   const excluded = state.onboarding.allergens;
 
-  if (!recipe) return <p>Recipe not found. <Link href="/meals" className="underline">Back to meals</Link></p>;
+  if (!recipe)
+    return (
+      <div className="mx-auto max-w-2xl">
+        <PageTitle title="Recipe not found" sub="That recipe isn’t in the library. Your meal plan is unchanged." />
+        <Link href="/meals" className="font-semibold text-[#133632] underline">Back to meals</Link>
+      </div>
+    );
 
   const isExcluded = excluded.length > 0 && (recipe.allergenStatus === 'unknown' || recipe.allergens.some((a) => excluded.includes(a)));
 
@@ -36,10 +48,10 @@ export default function RecipeDetailPage() {
       <Link href="/meals" className="text-sm font-semibold text-[#133632] underline">← Meals</Link>
       <PageTitle title={recipe.name} sub={recipe.description} />
       <div className="mb-4 flex flex-wrap gap-2">
-        <Chip tone="accent" >{recipe.slot === 'any' ? 'Any meal' : recipe.slot}</Chip>
+        <Chip tone="accent">{recipe.slot === 'any' ? 'Any meal' : label(recipe.slot)}</Chip>
         <Chip>{recipe.prepMin + recipe.cookMin} min total ({recipe.prepMin} prep)</Chip>
         <Chip>{recipe.servings} serving{recipe.servings === 1 ? '' : 's'}</Chip>
-        {recipe.dietTags.map((t) => <Chip key={t}>{t}</Chip>)}
+        {recipe.dietTags.map((t) => <Chip key={t}>{label(t)}</Chip>)}
       </div>
 
       {isExcluded && (
@@ -49,7 +61,7 @@ export default function RecipeDetailPage() {
       )}
       {recipe.allergenStatus === 'unknown' && !isExcluded && (
         <p className="mb-4 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">
-          Allergen information for this recipe is not fully verified — check ingredients and packaging before eating.
+          Allergen information for this recipe is incomplete — check ingredients and packaging before eating.
         </p>
       )}
 
@@ -63,7 +75,8 @@ export default function RecipeDetailPage() {
           </p>
         )}
         <p className="mt-1 text-sm text-[#172B29]/60">
-          Estimates from the reviewed recipe. A 1.5-serving portion keeps its snapshot when logged, even if this recipe is edited later.
+          Nutrition is an estimate from the listed ingredients; brands and portions vary. Check
+          labels for allergens.
         </p>
       </Card>
 
@@ -83,13 +96,18 @@ export default function RecipeDetailPage() {
       </Card>
 
       <Card className="mb-4">
-        <h2 className="text-lg font-bold">Allergens &amp; source</h2>
+        <h2 className="text-lg font-bold">Allergens</h2>
         <p className="text-sm">
-          Known allergens: {recipe.allergens.length > 0 ? recipe.allergens.join(', ') : 'none listed'} · Status: {recipe.allergenStatus === 'known' ? 'verified' : 'unknown — check packaging'}
+          {recipe.allergenStatus === 'known'
+            ? <>Allergens listed from the ingredients above: <strong>{recipe.allergens.length > 0 ? recipe.allergens.join(', ') : 'none listed'}</strong>. Always check packaging — brands and recipes change.</>
+            : <>Allergen information is incomplete for this recipe{recipe.allergens.length > 0 ? <> (may include {recipe.allergens.join(', ')})</> : null}. Check ingredients and packaging before eating.</>}
         </p>
-        <p className="mt-1 text-sm text-[#172B29]/60">
-          {recipe.source} · Reviewed {recipe.reviewedAt}
-        </p>
+        {recipe.dietTags.includes('halal') && (
+          <p className="mt-1 text-sm text-[#172B29]/60">
+            Halal here means the listed ingredients include no pork or alcohol; sourcing and
+            certification are up to you.
+          </p>
+        )}
       </Card>
 
       <Card>
@@ -97,7 +115,7 @@ export default function RecipeDetailPage() {
         <div className="mt-3 flex flex-wrap gap-2">
           {(['breakfast', 'lunch', 'dinner', 'snack'] as const).map((slot) => (
             <Btn key={slot} variant="secondary" onClick={() => addToPlan(slot)} disabled={isExcluded}>
-              {slot}
+              {label(slot)}
             </Btn>
           ))}
         </div>

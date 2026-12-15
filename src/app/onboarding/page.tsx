@@ -43,11 +43,10 @@ export default function OnboardingPage() {
   const [heightFt, setHeightFt] = useState(ob.heightCm ? String(cmToFtIn(ob.heightCm).feet) : '');
   const [heightIn, setHeightIn] = useState(ob.heightCm ? String(cmToFtIn(ob.heightCm).inches) : '');
   const [heightCmInput, setHeightCmInput] = useState(ob.heightCm ? String(ob.heightCm) : '');
-  const [timezone, setTimezone] = useState(state.profile.timezone);
   const [weekStart, setWeekStart] = useState(state.profile.weekStart);
   const [dietTags, setDietTags] = useState<string[]>(ob.dietTags);
   const [allergens, setAllergens] = useState<string[]>(ob.allergens);
-  const [mealCount, setMealCount] = useState(ob.mealCount);
+  const mealCount = ob.mealCount;
   const [targets, setTargets] = useState(ob.nutritionTargets);
   const [chosenTemplate, setChosenTemplate] = useState<string | null>(ob.chosenTemplateId);
   const [browseOnly, setBrowseOnly] = useState(state.profile.browseOnly);
@@ -124,16 +123,16 @@ export default function OnboardingPage() {
 
       {step === 1 && (
         <Card>
-          <h2 className="text-xl font-bold">1 · Account</h2>
+          <h2 className="text-xl font-bold">1 · Before you start</h2>
           <p className="mt-1 text-[#172B29]/70">
-            Workout Planner is for adults 18+. You can look at the public demo first — no account needed.
+            Workout Planner is for adults 18+. There is no account to make: this profile lives in this browser, and you can look at the sample data first.
           </p>
           <div className="mt-4 space-y-3">
             <label className="flex min-h-[44px] items-start gap-3 rounded-xl border border-[#CBDAD2] p-3">
               <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-1 h-5 w-5 accent-[#133632]" />
               <span>
                 <span className="font-semibold">I confirm I am 18 or older.</span>
-                <span className="block text-sm text-[#172B29]/60">Under 18 stops account onboarding.</span>
+                <span className="block text-sm text-[#172B29]/60">Setup is for adults only.</span>
               </span>
             </label>
             <Field label="Your age band (for BMI labels)">
@@ -160,10 +159,10 @@ export default function OnboardingPage() {
                 </span>
               </span>
             </label>
-            {!adult && <p className="text-sm text-red-800">Confirm you are 18+ to continue. The demo stays available without an account.</p>}
+            {!adult && <p className="text-sm text-red-800">Confirm you are 18+ to continue with setup.</p>}
           </div>
-          <div className="mt-5 flex justify-between">
-            <Btn variant="ghost" onClick={() => router.push('/demo')}>View demo first</Btn>
+          <div className="mt-5 flex flex-wrap justify-between gap-2">
+            <Btn variant="ghost" onClick={() => router.push('/demo')}>View sample data first</Btn>
             <Btn
               disabled={!adult || !terms || !ageBand}
               onClick={() => {
@@ -180,7 +179,7 @@ export default function OnboardingPage() {
       {step === 2 && (
         <Card>
           <h2 className="text-xl font-bold">2 · Your goal</h2>
-          <p className="mt-1 text-[#172B29]/70">One primary goal. You can change it later and keep a history.</p>
+          <p className="mt-1 text-[#172B29]/70">One primary goal, saved with your profile. It does not change which plans are offered — your training days and where you train decide that. The fields below are optional notes to yourself.</p>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Primary goal">
             {GOALS.map((g) => (
               <button
@@ -206,7 +205,7 @@ export default function OnboardingPage() {
           <Field label="A note to yourself (optional)">
             <input type="text" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Train consistently before work" className={inputCls} />
           </Field>
-          <div className="mt-5 flex justify-between">
+          <div className="mt-5 flex flex-wrap justify-between gap-2">
             <Btn variant="secondary" onClick={back}>Back</Btn>
             <Btn
               disabled={!goal}
@@ -225,14 +224,15 @@ export default function OnboardingPage() {
         <Card>
           <h2 className="text-xl font-bold">3 · Training</h2>
           <p className="mt-1 text-[#172B29]/70">
-            Set each day yourself — Training, Rest, Active recovery or Unscheduled. Templates adapt to
-            the days you turn on.
+            Set each day yourself — Training, Rest, Active recovery or Unscheduled. Your days and
+            where you train decide which templates fit; experience and session length are saved with
+            your profile and do not change the plan yet.
           </p>
           <div className="mt-4 space-y-4">
             <Field label="Experience">
               <div className="flex gap-2">
                 {(['Beginner', 'Intermediate', 'Advanced'] as const).map((e) => (
-                  <button key={e} type="button" aria-pressed={experience === e} onClick={() => setExperience(e)} className={`min-h-[44px] flex-1 rounded-xl border px-3 font-semibold ${experience === e ? 'border-[#133632] bg-[#133632] text-white' : 'border-[#CBDAD2] bg-white'}`}>
+                  <button key={e} type="button" aria-pressed={experience === e} onClick={() => setExperience(e)} className={`min-h-[44px] min-w-0 flex-1 rounded-xl border px-2 text-sm font-semibold min-[400px]:px-3 min-[400px]:text-base ${experience === e ? 'border-[#133632] bg-[#133632] text-white' : 'border-[#CBDAD2] bg-white'}`}>
                     {e}
                   </button>
                 ))}
@@ -247,7 +247,7 @@ export default function OnboardingPage() {
                 ))}
               </div>
             </Field>
-            <Field label="Equipment you actually have" hint="Templates are filtered by this.">
+            <Field label="Equipment you actually have" hint="Used to warn you when a home template needs something you don’t have. Gym templates are not filtered by it.">
               <div className="flex flex-wrap gap-2">
                 {EQUIPMENT.map((e) => (
                   <button
@@ -275,7 +275,7 @@ export default function OnboardingPage() {
               </p>
             )}
           </div>
-          <div className="mt-5 flex justify-between">
+          <div className="mt-5 flex flex-wrap justify-between gap-2">
             <Btn variant="secondary" onClick={back}>Back</Btn>
             <Btn
               disabled={!experience || !gymMode}
@@ -294,7 +294,11 @@ export default function OnboardingPage() {
       {step === 4 && (
         <Card>
           <h2 className="text-xl font-bold">4 · Measurements <span className="text-base font-normal text-[#172B29]/60">(optional)</span></h2>
-          <p className="mt-1 text-[#172B29]/70">Height and weight stay optional and editable. BMI only shows when both are valid.</p>
+          <p className="mt-1 text-[#172B29]/70">
+            Height and weight stay optional and editable. BMI only shows when both are valid. You can
+            enter them here in kg/cm or lb/ft+in, but training loads and weigh-ins in the app are
+            always kilograms (kg).
+          </p>
           <div className="mt-4 space-y-4">
             <div className="flex gap-2" role="group" aria-label="Units">
               <button type="button" aria-pressed={massUnit === 'kg'} onClick={() => setMassUnit('kg')} className={`min-h-[44px] flex-1 rounded-xl border font-semibold ${massUnit === 'kg' ? 'border-[#133632] bg-[#133632] text-white' : 'border-[#CBDAD2] bg-white'}`}>kg / cm</button>
@@ -343,11 +347,8 @@ export default function OnboardingPage() {
                 <p className="mt-1 text-sm text-[#172B29]/70">{BMI_DISCLAIMER}</p>
               </div>
             )}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Timezone">
-                <input type="text" maxLength={64} value={timezone} onChange={(e) => setTimezone(e.target.value)} className={inputCls} />
-              </Field>
-              <Field label="Week starts on">
+            <div>
+              <Field label="Week starts on" hint="Dates follow this device’s own timezone.">
                 <select value={weekStart} onChange={(e) => setWeekStart(Number(e.target.value) as 1 | 2 | 3 | 4 | 5 | 6 | 7)} className={inputCls}>
                   {(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const).map((d, i) => (
                     <option key={d} value={i + 1}>{d}</option>
@@ -356,13 +357,13 @@ export default function OnboardingPage() {
               </Field>
             </div>
           </div>
-          <div className="mt-5 flex justify-between">
+          <div className="mt-5 flex flex-wrap justify-between gap-2">
             <Btn variant="secondary" onClick={back}>Back</Btn>
             <Btn
               onClick={() => {
                 save(
                   { heightCm: heightCm === null ? null : boundedFormNumber(heightCm, 50, 300), weightKg: weightKg === null ? null : boundedFormNumber(weightKg, 20, 500) },
-                  { massUnit, lengthUnit: massUnit === 'lb' ? 'ft-in' : 'cm', timezone, weekStart },
+                  { massUnit, lengthUnit: massUnit === 'lb' ? 'ft-in' : 'cm', weekStart },
                 );
                 next();
               }}
@@ -376,7 +377,7 @@ export default function OnboardingPage() {
       {step === 5 && (
         <Card>
           <h2 className="text-xl font-bold">5 · Food preferences <span className="text-base font-normal text-[#172B29]/60">(optional)</span></h2>
-          <p className="mt-1 text-[#172B29]/70">Meal planning works without calorie, macro or weight tracking. Exclusions are enforced in suggestions.</p>
+          <p className="mt-1 text-[#172B29]/70">Meal planning works without calorie, macro or weight tracking. Exclusions apply to suggestions and the starter week. Halal means the listed ingredients include no pork or alcohol; sourcing and certification are up to you.</p>
           <div className="mt-4 space-y-4">
             <Field label="Diet preferences">
               <div className="flex flex-wrap gap-2">
@@ -387,7 +388,7 @@ export default function OnboardingPage() {
                 ))}
               </div>
             </Field>
-            <Field label="Allergen exclusions" hint="Recipes containing these — or with unknown allergen information — will never appear in suggestions.">
+            <Field label="Allergen exclusions" hint="Recipes containing these — or with incomplete allergen information — are left out of suggestions and the starter week. Always check packaging too.">
               <div className="flex flex-wrap gap-2">
                 {ALLERGENS.map((a) => (
                   <button key={a} type="button" aria-pressed={allergens.includes(a)} onClick={() => toggle(allergens, a, setAllergens)} className={`min-h-[44px] rounded-full border px-3 text-sm font-semibold capitalize ${allergens.includes(a) ? 'border-red-800 bg-red-100 text-red-900' : 'border-[#CBDAD2] bg-white'}`}>
@@ -396,9 +397,9 @@ export default function OnboardingPage() {
                 ))}
               </div>
             </Field>
-            <Field label={`Meals per day — ${mealCount}`}>
-              <input type="range" min={2} max={5} value={mealCount} onChange={(e) => setMealCount(Number(e.target.value))} className="w-full accent-[#133632]" />
-            </Field>
+            <p className="text-sm text-[#172B29]/60">
+              Meals always has breakfast, lunch, dinner and snack slots — use as many of them as you like.
+            </p>
             <div>
               <p className="mb-1 text-sm font-semibold">Daily nutrition goals (optional, your own numbers)</p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -417,7 +418,7 @@ export default function OnboardingPage() {
               </div>
             </div>
           </div>
-          <div className="mt-5 flex justify-between">
+          <div className="mt-5 flex flex-wrap justify-between gap-2">
             <Btn variant="secondary" onClick={back}>Back</Btn>
             <Btn
               onClick={() => {
@@ -440,15 +441,31 @@ export default function OnboardingPage() {
               {bmi !== null ? <> · BMI {bmi.toFixed(1)}</> : ''}
             </p>
             <label className="mt-4 flex min-h-[44px] items-start gap-3 rounded-xl border border-[#CBDAD2] p-3">
-              <input type="checkbox" checked={browseOnly} onChange={(e) => setBrowseOnly(e.target.checked)} className="mt-1 h-5 w-5 accent-[#133632]" />
+              <input
+                type="checkbox"
+                checked={browseOnly}
+                onChange={(e) => {
+                  setBrowseOnly(e.target.checked);
+                  if (e.target.checked) setChosenTemplate(null);
+                }}
+                className="mt-1 h-5 w-5 accent-[#133632]"
+              />
               <span>
-                <span className="font-semibold">Browse-only mode</span>
-                <span className="block text-sm text-[#172B29]/60">Suppress suggested training and progression while you seek guidance. Your history stays available.</span>
+                <span className="font-semibold">Continue without a plan</span>
+                <span className="block text-sm text-[#172B29]/60">
+                  Skip choosing a plan for now and use the library, meals and history. This does not
+                  hide workout or progression suggestions elsewhere in the app, and you can add a plan
+                  any time.
+                </span>
               </span>
             </label>
           </Card>
 
           <h3 className="text-lg font-bold">Recommended for your days</h3>
+          <p className="text-sm text-[#172B29]/70">
+            Any starting loads in a template are examples in kilograms, not a prescription. Choose a
+            load you can control for the rep range; your first logged session becomes your reference.
+          </p>
           {recommended.length === 0 && (
             <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">
               No template fits {daysOn} training day{daysOn === 1 ? '' : 's'}. Turn more days on, or start with a blank plan.
@@ -456,23 +473,23 @@ export default function OnboardingPage() {
           )}
           {fitted.map(({ template, fits, message, equipmentOk }) => (
             <Card key={template.id} className={chosenTemplate === template.id ? '!border-[#133632] ring-2 ring-[#133632]' : ''}>
-              <div className="flex items-start justify-between gap-2">
-                <div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
                   <h3 className="text-lg font-bold">{template.name}</h3>
                   <p className="text-sm text-[#172B29]/70">{template.description}</p>
                   <p className="mt-1 text-sm">
                     {template.minDays === template.maxDays ? `${template.minDays} days/week` : `${template.minDays}–${template.maxDays} days/week`} · ~{template.durationMin} min · {template.experience.join(', ')}
                   </p>
                   {!fits && message && <p className="mt-1 text-sm font-semibold text-amber-800">{message}</p>}
-                  {fits && !equipmentOk && <p className="mt-1 text-sm font-semibold text-amber-800">Some equipment in this template is not in your list — reviewed swaps are available in the builder.</p>}
+                  {fits && !equipmentOk && <p className="mt-1 text-sm font-semibold text-amber-800">Some equipment in this template is not in your list — you can swap exercises in the builder.</p>}
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-start gap-2 sm:flex-col sm:items-stretch">
                   {fits ? <Chip tone="good">Fits your days</Chip> : <Chip tone="warn">Needs more days</Chip>}
                   <Btn
                     variant={chosenTemplate === template.id ? 'primary' : 'secondary'}
                     disabled={!fits}
-                    onClick={() => setChosenTemplate(template.id)}
-                    className="whitespace-nowrap"
+                    onClick={() => { setChosenTemplate(template.id); setBrowseOnly(false); }}
+                    
                   >
                     {chosenTemplate === template.id ? 'Selected' : 'Choose'}
                   </Btn>
@@ -503,14 +520,14 @@ export default function OnboardingPage() {
             </div>
           </Card>
 
-          <div className="flex justify-between">
+          <div className="flex flex-wrap justify-between gap-2">
             <Btn variant="secondary" onClick={back}>Back</Btn>
             <Btn disabled={!chosenTemplate && !browseOnly} onClick={activate}>
               {chosenTemplate ? 'Activate plan' : 'Continue without a plan'}
             </Btn>
           </div>
           {!chosenTemplate && !browseOnly && (
-            <p className="text-sm text-[#172B29]/60">Choose a plan above, or tick browse-only to continue without one.</p>
+            <p className="text-sm text-[#172B29]/60">Choose a plan above, or tick “Continue without a plan”.</p>
           )}
         </div>
       )}

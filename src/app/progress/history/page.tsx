@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { useStore } from '@/lib/store';
-import { Btn, Card, Chip, PageTitle } from '@/components/ui';
-import { countWorkingSets, sessionVolumeKg, diffDaysISO, todayISO } from '@/lib/domain';
+import { Btn, BtnLink, Card, Chip, PageTitle } from '@/components/ui';
+import { countWorkingSets, sessionVolumeKg, diffDaysISO, formatDateLong, todayISO } from '@/lib/domain';
 import { getExercise } from '@/data/exercises';
-import { getRecipe } from '@/data/recipes';
 
 export default function HistoryPage() {
   const { state, update } = useStore();
@@ -21,7 +20,7 @@ export default function HistoryPage() {
     <div>
       <PageTitle title="History" sub="Workout sessions, food log and measurements. Records from the last 7 days can be edited or deleted; older records stay visible." />
       <div className="mb-4">
-        <Link href="/progress"><Btn variant="secondary">← Back to Progress</Btn></Link>
+        <BtnLink href="/progress" variant="secondary">← Back to Progress</BtnLink>
       </div>
 
       <h2 className="mb-3 text-lg font-bold">Workout sessions</h2>
@@ -31,17 +30,17 @@ export default function HistoryPage() {
           const editable = diffDaysISO(s.localDate, today) <= 7;
           return (
             <Card key={s.id}>
-              <div className="flex items-start justify-between gap-2">
-                <div>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
                   <Link href={`/workouts/${s.id}`} className="text-lg font-bold text-[#133632] underline-offset-2 hover:underline">
                     {s.planDayLabel}
                   </Link>
                   <p className="text-sm text-[#172B29]/60">
-                    {s.localDate} · {countWorkingSets(s)} working sets · {sessionVolumeKg(s, getExercise).toLocaleString()} kg volume
+                    {formatDateLong(s.localDate)} · {countWorkingSets(s)} working sets · {sessionVolumeKg(s, getExercise).toLocaleString()} kg volume
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Chip tone={s.status === 'completed' ? 'good' : s.status === 'partial' ? 'warn' : 'default'}>{s.status}</Chip>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Chip tone={s.status === 'completed' ? 'good' : s.status === 'partial' ? 'warn' : 'default'}>{s.status === 'in_progress' ? 'In progress' : s.status.charAt(0).toUpperCase() + s.status.slice(1)}</Chip>
                   {editable && (
                     <button
                       type="button"
@@ -54,7 +53,7 @@ export default function HistoryPage() {
                   )}
                 </div>
               </div>
-              {!editable && <p className="mt-1 text-xs text-[#172B29]/50">Older than 7 days — read-only.</p>}
+              {!editable && <p className="mt-1 text-xs text-[#172B29]/50">Older than 7 days, so it can no longer be deleted here.</p>}
             </Card>
           );
         })}
@@ -66,14 +65,14 @@ export default function HistoryPage() {
         {food.map((e) => (
           <Card key={e.id}>
             <div className="flex items-center justify-between gap-2 text-sm">
-              <div>
+              <div className="min-w-0">
                 <span className="font-semibold capitalize">{e.slot}: </span>
                 {e.recipeId ? (
                   <Link href={`/meals/recipes/${e.recipeId}`} className="font-semibold text-[#133632] underline-offset-2 hover:underline">{e.label}</Link>
                 ) : (
                   <span className="font-semibold">{e.label}</span>
                 )}
-                <span className="text-[#172B29]/60"> · {e.date} · {e.servings} serving{e.servings === 1 ? '' : 's'}</span>
+                <span className="text-[#172B29]/60"> · {formatDateLong(e.date)} · {e.servings} serving{e.servings === 1 ? '' : 's'}</span>
               </div>
               <button
                 type="button"
@@ -94,7 +93,7 @@ export default function HistoryPage() {
         <ul className="space-y-1 text-sm">
           {[...state.weightLog].sort((a, b) => (a.date < b.date ? 1 : -1)).map((w) => (
             <li key={w.date} className="flex justify-between gap-2 border-b border-[#CBDAD2]/60 pb-1 last:border-0">
-              <span>{w.date}</span>
+              <span>{formatDateLong(w.date)}</span>
               <span className="tabular-nums">{w.kg} kg</span>
             </li>
           ))}

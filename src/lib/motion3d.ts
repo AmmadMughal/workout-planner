@@ -75,6 +75,27 @@ export interface MotionSpec {
   label: string;
 }
 
+/**
+ * Publishing allowlist for the stylised 3D model.
+ *
+ * The regex/pattern model below can produce a pose for almost any slug, but
+ * most of those poses are the wrong exercise (wrong equipment, orientation
+ * or support — see the 15 Dec 2026 motion audit). Only these three slugs are
+ * defensibly exercise-specific, and even they are a stylised diagram, not
+ * footage. Everything else, including every unknown or future slug, gets no
+ * moving 3D. A camera/pose tweak does not promote a slug: adding one here
+ * needs a re-audit against equipment, orientation, contact and variant.
+ *
+ * `motionSpecFor`/`motionVariantFor` stay internal model functions; UI code
+ * must go through `publishableMotionSpecFor` or the demo decision in
+ * `@/data/exerciseVideos`.
+ */
+export const DEFENSIBLE_3D_SLUGS = ['overhead-press', 'lateral-raise', 'biceps-curl'] as const;
+
+export function hasDefensible3D(slug: string): boolean {
+  return (DEFENSIBLE_3D_SLUGS as readonly string[]).includes(slug);
+}
+
 const NEUTRAL: Pose3D = {
   rootY: 0, rootPitch: 0, torsoPitch: 0, torsoTwist: 0,
   shoulderL: 0, shoulderR: 0, elbowL: 0.1, elbowR: 0.1,
@@ -213,6 +234,11 @@ export function motionSpecFor(slug: string, pattern: Pattern): MotionSpec {
   const d = SPEC_DEFAULTS[variant];
   const prop = PROP_OVERRIDES[slug] ?? d.prop;
   return { variant, ...d, prop };
+}
+
+/** The 3D spec the UI may show, or null. Null is the default for unknown slugs. */
+export function publishableMotionSpecFor(slug: string, pattern: Pattern): MotionSpec | null {
+  return hasDefensible3D(slug) ? motionSpecFor(slug, pattern) : null;
 }
 
 /**

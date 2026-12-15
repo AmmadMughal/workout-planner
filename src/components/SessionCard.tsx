@@ -12,7 +12,6 @@ import { MuscleBodyMap } from '@/components/MuscleBodyMap';
 export function SessionCard({
   title,
   image,
-  imageAlt,
   status,
   stats,
   doneSets,
@@ -25,7 +24,9 @@ export function SessionCard({
 }: {
   title: string;
   image: string;
-  imageAlt: string;
+  /** Accepted for call-site compatibility; the header photo is a generic
+   *  training image, not this session, so it is always rendered decorative. */
+  imageAlt?: string;
   status: 'completed' | 'partial' | 'due' | 'target' | null;
   stats: { label: string; value: string }[];
   doneSets?: number;
@@ -39,22 +40,22 @@ export function SessionCard({
   const progress = totalSets && doneSets !== undefined ? Math.min(1, doneSets / totalSets) : null;
   return (
     <Card className="mb-4 overflow-hidden !p-0">
-      <div className="relative h-36 overflow-hidden sm:h-44">
-        <Image src={image} alt={imageAlt} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" priority={false} />
+      <div className="relative min-h-36 overflow-hidden sm:min-h-44">
+        <Image src={image} alt="" fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" priority={false} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10" aria-hidden="true" />
         {status && (
           <span className="absolute right-3 top-3">
             {status === 'completed' ? <Chip tone="good">Completed</Chip> : status === 'partial' ? <Chip tone="warn">Partial</Chip> : status === 'due' ? <Chip tone="accent">Due</Chip> : <Chip tone="accent">Target</Chip>}
           </span>
         )}
-        <div className="absolute inset-x-0 bottom-0 p-4">
-          <h2 className="text-2xl font-extrabold leading-tight text-white drop-shadow sm:text-3xl">{title}</h2>
+        <div className="relative flex min-h-36 flex-col justify-end p-4 pt-12 sm:min-h-44">
+          <h2 className="text-xl font-extrabold leading-tight text-white drop-shadow min-[400px]:text-2xl sm:text-3xl">{title}</h2>
           {note && <p className="mt-0.5 text-sm font-semibold text-white/80">{note}</p>}
         </div>
       </div>
 
       <div className="p-4">
-        <dl className="grid grid-cols-3 gap-2 text-center">
+        <dl className="grid grid-cols-3 gap-2 text-center [&>*]:min-w-0">
           {stats.map((s) => (
             <div key={s.label} className="rounded-xl bg-[#F7FAF7] px-2 py-2">
               <dt className="text-[11px] font-bold uppercase tracking-wide text-[#172B29]/60">{s.label}</dt>

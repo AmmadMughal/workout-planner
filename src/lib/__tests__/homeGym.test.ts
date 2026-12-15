@@ -6,6 +6,8 @@ import {
   homeAlternativeFor,
   isGymOnly,
   isHomeFriendly,
+  homeKitNoteFor,
+  requiredKitFor,
   swapForHome,
 } from '@/lib/homeGym';
 
@@ -99,4 +101,20 @@ describe('Home / Gym mode', () => {
     expect(gymIds).toContain('ppl-6d');
     expect(gymIds).not.toContain('ppl-6d-home');
   });
+  it('kit wording names the actual equipment and never calls a substitute the same exercise', () => {
+    expect(requiredKitFor(getExercise('inverted-row')!)).toMatch(/sturdy fixed bar/);
+    expect(requiredKitFor(getExercise('dip')!)).toMatch(/parallel bars/);
+    expect(requiredKitFor(getExercise('push-up')!)).toBe('no equipment');
+    expect(homeKitNoteFor('dumbbell-bench-press')).toMatch(/if you have dumbbell and bench/);
+    expect(homeKitNoteFor('dumbbell-bench-press')).not.toMatch(/no (gym )?kit|no equipment/);
+    expect(homeKitNoteFor('barbell-squat')).toMatch(/not the same exercise/);
+    expect(homeKitNoteFor('treadmill-walk')).toMatch(/treadmill.*No home substitute/);
+    // Parallel bars are gym kit; the dip swaps to a push-up at home.
+    expect(isGymOnly(getExercise('dip')!)).toBe(true);
+    expect(homeAlternativeFor('dip')?.slug).toBe('push-up');
+    // A fixed bar is usable at home, but the note says it must be sturdy.
+    expect(isHomeFriendly(getExercise('inverted-row')!)).toBe(true);
+    expect(homeKitNoteFor('inverted-row')).toMatch(/sturdy fixed bar/);
+  });
+
 });

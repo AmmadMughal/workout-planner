@@ -64,7 +64,7 @@ export function ProgressRing({
   const c = 2 * Math.PI * r;
   const pct = Math.round(v * 100);
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <svg
         width={size}
         height={size}
@@ -73,13 +73,13 @@ export function ProgressRing({
         aria-label={`${label}: ${pct} percent`}
         className="shrink-0"
       >
-        <circle cx={48} cy={48} r={r} fill="none" stroke="#e6efe9" strokeWidth={9} />
+        <circle cx={48} cy={48} r={r} fill="none" className="progress-ring-track" strokeWidth={9} />
         <circle
           cx={48}
           cy={48}
           r={r}
           fill="none"
-          stroke="#133632"
+          className="progress-ring-value"
           strokeWidth={9}
           strokeLinecap="round"
           strokeDasharray={c}
@@ -87,7 +87,7 @@ export function ProgressRing({
           transform="rotate(-90 48 48)"
           style={{ transition: 'stroke-dashoffset 0.9s ease' }}
         />
-        <text x={48} y={52} textAnchor="middle" fontSize={18} fontWeight={800} fill="#172B29">
+        <text x={48} y={52} textAnchor="middle" fontSize={18} fontWeight={800} className="progress-ring-text">
           {pct}%
         </text>
       </svg>

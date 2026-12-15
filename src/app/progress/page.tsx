@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useStore, activePlan } from '@/lib/store';
-import { Btn, Card, Chip, Field, PageTitle, inputCls } from '@/components/ui';
+import { Btn, BtnLink, Card, EmptyState, Field, PageTitle, inputCls } from '@/components/ui';
 import { AnimatedCounter, ProgressRing, StreakFlame } from '@/components/Engagement';
 import { EmptyArt } from '@/components/Illustrations';
 import {
@@ -13,11 +13,11 @@ import {
   computeCurrentStreak,
   computeLongestStreak,
   countWorkingSets,
+  formatDateLong,
   formatDateShort,
   sessionVolumeKg,
   sevenDayAverages,
   todayISO,
-  uid,
 } from '@/lib/domain';
 import { getExercise } from '@/data/exercises';
 
@@ -27,10 +27,10 @@ function BarChart({ data, label }: { data: { label: string; value: number }[]; l
     <div>
       <div className="flex h-32 items-end gap-1" role="img" aria-label={`${label}: ${data.map((d) => `${d.label} ${d.value}`).join(', ')}`}>
         {data.map((d) => (
-          <div key={d.label} className="flex flex-1 flex-col items-center gap-1">
+          <div key={d.label} className="flex min-w-0 flex-1 flex-col items-center gap-1">
             <span className="text-xs font-bold tabular-nums">{d.value}</span>
-            <div className="w-full rounded-t-md bg-[#133632] animate-bar-grow" style={{ height: `${Math.max(4, (d.value / max) * 96)}px` }} />
-            <span className="text-[11px] text-[#172B29]/60">{d.label}</span>
+            <div className="chart-bar w-full rounded-t-md animate-bar-grow" style={{ height: `${Math.max(4, (d.value / max) * 96)}px` }} />
+            <span className="max-w-full text-center text-[11px] leading-tight text-[#172B29]/60">{d.label}</span>
           </div>
         ))}
       </div>
@@ -90,6 +90,19 @@ export default function ProgressPage() {
     return out;
   }, [state.sessions, today]);
 
+  const topExercises = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of state.sessions) {
+      for (const e of s.exercises) counts.set(e.exerciseSlug, (counts.get(e.exerciseSlug) ?? 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  }, [state.sessions]);
+
+  // The trend can only show an exercise that has actually been logged.
+  const effectiveTrendSlug = topExercises.some(([slug]) => slug === trendSlug)
+    ? trendSlug
+    : (topExercises[0]?.[0] ?? trendSlug);
+
   // Per-exercise trend: best working-set load per week for the chosen exercise.
   const trend = useMemo(() => {
     const out: { label: string; value: number }[] = [];
@@ -101,25 +114,17 @@ export default function ProgressPage() {
         ...state.sessions
           .filter((s) => s.localDate >= start && s.localDate <= end)
           .flatMap((s) => s.exercises)
-          .filter((e) => e.exerciseSlug === trendSlug)
+          .filter((e) => e.exerciseSlug === effectiveTrendSlug)
           .flatMap((e) => e.sets.filter((set) => set.kind === 'working').map((set) => set.loadKg ?? 0)),
       );
       out.push({ label: formatDateShort(start), value: best });
     }
     return out;
-  }, [state.sessions, today, trendSlug]);
+  }, [state.sessions, today, effectiveTrendSlug]);
 
   const weightEntries = state.weightLog.filter((w) => w.date >= addDaysISO(today, -(weightRange - 1)));
   const averages = sevenDayAverages(weightEntries);
   const latestWeight = state.weightLog.at(-1);
-
-  const topExercises = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const s of state.sessions) {
-      for (const e of s.exercises) counts.set(e.exerciseSlug, (counts.get(e.exerciseSlug) ?? 0) + 1);
-    }
-    return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
-  }, [state.sessions]);
 
   const addWeight = () => {
     const kg = Number(weightInput);
@@ -135,10 +140,21 @@ export default function ProgressPage() {
     <div>
       <PageTitle title="Progress" sub="Attendance, volume, per-exercise trends and body measurements. Rest days are neutral — they never break a streak." />
       <div className="mb-4 flex flex-wrap gap-2">
-        <Link href="/progress/history"><Btn variant="secondary">Workout &amp; food history</Btn></Link>
-        <Link href="/calendar"><Btn variant="secondary">Calendar</Btn></Link>
+        <BtnLink href="/progress/history" variant="secondary">Workout &amp; food history</BtnLink>
+        <BtnLink href="/calendar" variant="secondary">Calendar</BtnLink>
       </div>
 
+      {state.sessions.length === 0 ? (
+        <div className="mb-4">
+          <EmptyState
+            title="No workouts logged yet"
+            body="Streaks, adherence, volume and per-exercise trends appear here after your first logged session. You can still add a weigh-in below."
+            art={<EmptyArt variant="progress" />}
+            action={<BtnLink href="/today">Go to Today</BtnLink>}
+          />
+        </div>
+      ) : (
+        <>
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <Card>
           <p className="text-sm font-semibold text-[#172B29]/60">Current streak</p>
@@ -149,7 +165,7 @@ export default function ProgressPage() {
           <p className="text-sm font-semibold text-[#172B29]/60">Longest streak</p>
           <p className="text-3xl font-bold tabular-nums"><AnimatedCounter value={longest.length} /> <span className="text-base font-semibold">workout{longest.length === 1 ? '' : 's'}</span></p>
           <p className="text-sm text-[#172B29]/60">
-            {longest.startDate ? `${longest.startDate} → ${longest.endDate}` : 'No completed training days yet.'}
+            {longest.startDate && longest.endDate ? `${formatDateLong(longest.startDate)} to ${formatDateLong(longest.endDate)}` : 'No completed training days yet.'}
           </p>
         </Card>
         <Card>
@@ -173,7 +189,7 @@ export default function ProgressPage() {
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <Card>
-          <p className="text-sm font-semibold text-[#172B29]/60">This week</p>
+          <p className="text-sm font-semibold text-[#172B29]/60">Last 7 days</p>
           <p className="text-2xl font-bold tabular-nums"><AnimatedCounter value={weekCompleted} /> workouts</p>
           <p className="text-sm text-[#172B29]/60"><AnimatedCounter value={weekSets} /> working sets · {weekVolume.toLocaleString()} kg volume</p>
         </Card>
@@ -187,7 +203,7 @@ export default function ProgressPage() {
           <p className="text-2xl font-bold tabular-nums">
             {latestWeight ? `${latestWeight.kg} kg` : '—'}
           </p>
-          <p className="text-sm text-[#172B29]/60">{latestWeight ? `on ${latestWeight.date}` : 'Add a weigh-in below.'}</p>
+          <p className="text-sm text-[#172B29]/60">{latestWeight ? `on ${formatDateLong(latestWeight.date)}` : 'Add a weigh-in below.'}</p>
         </Card>
       </div>
 
@@ -196,22 +212,26 @@ export default function ProgressPage() {
         <BarChart data={weeklyCounts} label="Completed workouts per week" />
       </Card>
 
+      {topExercises.length > 0 && (
       <Card className="mb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold">Per-exercise trend — best working load (kg)</h2>
-          <select value={trendSlug} onChange={(e) => setTrendSlug(e.target.value)} className={inputCls} aria-label="Choose exercise for trend">
+          <select value={effectiveTrendSlug} onChange={(e) => setTrendSlug(e.target.value)} className={inputCls} aria-label="Choose exercise for trend">
             {topExercises.map(([slug]) => {
               const ex = getExercise(slug);
               return <option key={slug} value={slug}>{ex?.name ?? slug}</option>;
             })}
           </select>
         </div>
-        <p className="text-sm text-[#172B29]/60">Like-for-like only: same exercise variant and load basis. Warm-ups excluded.</p>
-        <BarChart data={trend} label={`Best working load for ${getExercise(trendSlug)?.name ?? trendSlug}`} />
+        <p className="text-sm text-[#172B29]/60">The same exercise each week, in kilograms, warm-ups excluded. Per-hand and total loads are not mixed for you — log them the same way each time.</p>
+        <BarChart data={trend} label={`Best working load for ${getExercise(effectiveTrendSlug)?.name ?? effectiveTrendSlug}`} />
         <p className="mt-2 text-sm">
-          <Link href={`/exercises/${trendSlug}`} className="font-semibold text-[#133632] underline">Open {getExercise(trendSlug)?.name ?? trendSlug} in the library</Link>
+          <Link href={`/exercises/${effectiveTrendSlug}`} className="font-semibold text-[#133632] underline">Open {getExercise(effectiveTrendSlug)?.name ?? effectiveTrendSlug} in the library</Link>
         </p>
       </Card>
+      )}
+        </>
+      )}
 
       <Card className="mb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -250,7 +270,7 @@ export default function ProgressPage() {
                   const avg = averages.find((a) => a.date === w.date);
                   return (
                     <tr key={w.date} className="border-t border-[#CBDAD2]/60">
-                      <td className="py-1">{w.date}</td>
+                      <td className="py-1">{formatDateLong(w.date)}</td>
                       <td className="py-1 text-right tabular-nums">{w.kg}</td>
                       <td className="py-1 text-right tabular-nums">{avg ? `${avg.avgKg} (${avg.count} readings)` : '—'}</td>
                     </tr>
@@ -263,17 +283,19 @@ export default function ProgressPage() {
         )}
       </Card>
 
+      {topExercises.length > 0 && (
       <Card>
         <h2 className="text-lg font-bold">Most-logged exercises</h2>
         <ul className="mt-2 space-y-1 text-sm">
           {topExercises.map(([slug, count]) => (
-            <li key={slug} className="flex justify-between gap-2 border-b border-[#CBDAD2]/60 pb-1 last:border-0">
-              <Link href={`/exercises/${slug}`} className="font-semibold text-[#133632] underline-offset-2 hover:underline">{getExercise(slug)?.name ?? slug}</Link>
+            <li key={slug} className="flex flex-wrap justify-between gap-x-2 gap-y-0.5 border-b border-[#CBDAD2]/60 pb-1 last:border-0">
+              <Link href={`/exercises/${slug}`} className="flex min-h-[44px] min-w-0 items-center font-semibold text-[#133632] underline-offset-2 hover:underline">{getExercise(slug)?.name ?? slug}</Link>
               <span className="tabular-nums text-[#172B29]/60">{count} session{count === 1 ? '' : 's'}</span>
             </li>
           ))}
         </ul>
       </Card>
+      )}
     </div>
   );
 }

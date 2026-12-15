@@ -9,6 +9,8 @@ import { ModeToggle } from '@/components/ModeToggle';
 import { ExerciseRow } from '@/components/ExerciseRow';
 import { filterExercisesForMode, isHomeFriendly } from '@/lib/homeGym';
 import { Btn, Card, Field, PageTitle, inputCls } from '@/components/ui';
+import { VIDEO_SLUGS } from '@/data/exerciseVideos';
+import { PHOTO_SLUGS } from '@/data/exercisePhotos';
 
 const MUSCLES: Muscle[] = [
   'Chest', 'Lats', 'Upper back', 'Mid back', 'Lower back', 'Front delts', 'Side delts', 'Rear delts',
@@ -16,7 +18,7 @@ const MUSCLES: Muscle[] = [
   'Hip abductors', 'Hip adductors',
 ];
 const EQUIPMENT: Equipment[] = [
-  'Bodyweight', 'Resistance band', 'Dumbbell', 'Kettlebell', 'Barbell', 'Cable', 'Machine', 'Pull-up bar', 'Bench', 'Cardio equipment',
+  'Bodyweight', 'Resistance band', 'Dumbbell', 'Kettlebell', 'Barbell', 'Cable', 'Machine', 'Pull-up bar', 'Parallel bars', 'Fixed bar', 'Step or box', 'Bench', 'Cardio equipment',
 ];
 
 export default function ExercisesPage() {
@@ -39,9 +41,12 @@ export default function ExercisesPage() {
 
   return (
     <div>
-      <PageTitle title="Exercise library" sub={`${EXERCISES.length} reviewed exercises. Search names and aliases, filter by muscle, equipment and level.`} />
+      <PageTitle
+        title="Exercise library"
+        sub={`${EXERCISES.length} exercises. ${VIDEO_SLUGS.size} of ${EXERCISES.length} have video; the rest use a photograph where there is an accurate one (${PHOTO_SLUGS.size} in total), written positions and a muscle diagram. Search names and aliases, filter by muscle, equipment and level.`}
+      />
       <div className="mb-4 flex flex-wrap gap-2">
-        <Link href="/visuals"><Btn>All Visuals — 3D gallery</Btn></Link>
+        <Link href="/visuals"><Btn>Exercise videos and visuals</Btn></Link>
       </div>
       <div className="mb-4">
         <ModeToggle
@@ -98,7 +103,7 @@ export default function ExercisesPage() {
           <p className="text-sm text-[#172B29]/70">
             {mode === 'home'
               ? 'Home mode hides barbell, cable and machine exercises. Switch to Gym mode above, or try a broader muscle.'
-              : 'Try a broader muscle or different equipment — alternatives in the same movement pattern are listed on each exercise page.'}
+              : 'Try a broader muscle or different equipment — related exercises are listed on each exercise page.'}
           </p>
         </Card>
       ) : (

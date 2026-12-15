@@ -26,9 +26,9 @@ export interface Recipe {
   instructions: string[];
   dietTags: string[]; // e.g. 'halal', 'vegetarian', 'vegan', 'high-protein', 'high-fibre', 'low-fat', 'dairy-free', 'gluten-free'
   allergens: string[]; // KNOWN allergens present, from: 'peanut','tree-nut','gluten','dairy','egg','soy','sesame','fish','shellfish','mustard'
-  allergenStatus: 'known' | 'unknown'; // 'unknown' means allergen composition is NOT fully verified
-  source: string; // e.g. 'Workout Planner reviewed recipe'
-  reviewedAt: string; // ISO date string, e.g. '2026-12-01'
+  allergenStatus: 'known' | 'unknown'; // 'unknown' means allergen composition is incomplete
+  source: string; // e.g. 'Workout Planner recipe'
+  reviewedAt: string; // ISO date the entry was last edited; not a professional review, and not shown as one
 }
 
 export const RECIPES: Recipe[] = [
@@ -62,7 +62,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'vegetarian', 'high-protein'],
     allergens: ['egg', 'gluten'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -90,7 +90,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['vegetarian', 'high-fibre'],
     allergens: ['peanut', 'gluten'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -120,7 +120,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['vegetarian', 'high-fibre'],
     allergens: ['dairy', 'gluten'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -151,7 +151,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'vegetarian', 'high-protein', 'low-fat'],
     allergens: ['egg', 'dairy'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -185,7 +185,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'vegetarian', 'high-protein', 'dairy-free'],
     allergens: ['egg', 'gluten'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -219,7 +219,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'vegetarian', 'vegan', 'high-fibre', 'gluten-free', 'dairy-free'],
     allergens: [],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -252,7 +252,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'high-protein', 'low-fat', 'gluten-free'],
     allergens: ['dairy'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -285,7 +285,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'vegetarian', 'vegan', 'high-fibre', 'gluten-free', 'dairy-free'],
     allergens: [],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -318,7 +318,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'high-protein', 'dairy-free'],
     allergens: ['peanut', 'soy'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -351,7 +351,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'vegetarian', 'vegan', 'high-fibre', 'gluten-free', 'dairy-free'],
     allergens: [],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -383,7 +383,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'high-protein', 'high-fibre', 'gluten-free', 'dairy-free'],
     allergens: ['fish'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -417,7 +417,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'high-protein', 'gluten-free', 'dairy-free'],
     allergens: [],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -451,7 +451,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'vegetarian', 'vegan', 'gluten-free', 'dairy-free'],
     allergens: [],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -485,7 +485,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'high-protein', 'gluten-free', 'dairy-free'],
     allergens: ['egg'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -514,7 +514,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'high-protein'],
     allergens: ['dairy', 'gluten', 'mustard'],
     allergenStatus: 'unknown',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -545,7 +545,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'high-protein', 'gluten-free', 'dairy-free'],
     allergens: ['fish'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -579,7 +579,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'high-protein', 'dairy-free'],
     allergens: ['gluten', 'soy', 'sesame', 'egg'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -612,7 +612,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'vegetarian', 'vegan', 'high-protein', 'dairy-free'],
     allergens: ['soy'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -645,7 +645,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'vegetarian', 'vegan', 'high-fibre', 'gluten-free', 'dairy-free'],
     allergens: [],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -674,7 +674,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'vegetarian', 'low-fat', 'gluten-free'],
     allergens: ['dairy'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -703,7 +703,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['vegetarian'],
     allergens: ['gluten', 'dairy', 'egg'],
     allergenStatus: 'unknown',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -731,7 +731,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'vegetarian', 'high-protein', 'gluten-free'],
     allergens: ['dairy'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -761,7 +761,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'vegetarian', 'vegan', 'high-fibre', 'dairy-free'],
     allergens: ['gluten'],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
   {
@@ -792,7 +792,7 @@ export const RECIPES: Recipe[] = [
     dietTags: ['halal', 'vegetarian', 'vegan', 'high-fibre', 'gluten-free', 'dairy-free'],
     allergens: [],
     allergenStatus: 'known',
-    source: 'Workout Planner reviewed recipe',
+    source: 'Workout Planner recipe',
     reviewedAt: '2026-12-01',
   },
 ];

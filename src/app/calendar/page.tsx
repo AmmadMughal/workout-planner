@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useStore, activePlan } from '@/lib/store';
-import { Btn, Card, Chip, Field, PageTitle, inputCls } from '@/components/ui';
+import { Btn, BtnLink, Card, Chip, Field, PageTitle, inputCls } from '@/components/ui';
 import { addDaysISO, buildDayRecords, formatDateLong, todayISO, uid } from '@/lib/domain';
 import { WEEKDAYS } from '@/lib/types';
 import type { DayRecord } from '@/lib/domain';
@@ -28,6 +28,15 @@ const STATUS_LABEL: Record<string, string> = {
   completed: 'Completed', partial: 'Partial', skipped: 'Skipped', missed: 'Missed',
   upcoming: 'Upcoming', scheduled: 'Due today', rest: 'Planned rest', recovery: 'Recovery',
   unscheduled: 'Unscheduled', paused: 'Paused',
+};
+
+/* A 7-column month on a 320px phone gives each day ~38px, so cells show a
+   short status there; the full wording returns from sm up and is always in
+   the cell's accessible name and the selected-day card below. */
+const STATUS_SHORT: Record<string, string> = {
+  completed: 'Done', partial: 'Part', skipped: 'Skip', missed: 'Miss',
+  upcoming: 'Soon', scheduled: 'Due', rest: 'Rest', recovery: 'Recov.',
+  unscheduled: 'Off', paused: 'Pause',
 };
 
 export default function CalendarPage() {
@@ -72,7 +81,7 @@ export default function CalendarPage() {
     const target = byDate.get(moveDate);
     const targetType: DayType | undefined = target?.type;
     if (targetType === 'rest') {
-      setMoveWarning(`Warning: ${moveDate} is a planned rest day you chose. Moving here replaces that rest day.`);
+      setMoveWarning(`Warning: ${formatDateLong(moveDate)} is a planned rest day you chose. Moving here replaces that rest day.`);
     } else {
       setMoveWarning('');
       confirmMove();
@@ -119,17 +128,17 @@ export default function CalendarPage() {
 
   return (
     <div>
-      <PageTitle title="Calendar" sub="Planned activity, recorded results, or both — each day stays visible. Past, started and completed dates are pinned." />
-      <div className="mb-4 flex items-center justify-between">
+      <PageTitle title="Calendar" sub="Planned activity, recorded results, or both — each day stays visible. Past, started and completed dates keep what actually happened." />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <Btn variant="secondary" onClick={() => shiftMonth(-1)}>← Previous</Btn>
-        <h2 className="text-lg font-bold">{monthName}</h2>
+        <h2 className="order-first w-full text-center text-lg font-bold min-[480px]:order-none min-[480px]:w-auto">{monthName}</h2>
         <Btn variant="secondary" onClick={() => shiftMonth(1)}>Next →</Btn>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold uppercase tracking-wide text-[#172B29]/60">
+      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase text-[#172B29]/60 sm:text-xs sm:tracking-wide [&>*]:min-w-0">
         {WEEKDAYS.map((d) => <div key={d.iso} className="py-1">{d.short}</div>)}
       </div>
-      <div className="grid grid-cols-7 gap-1" role="grid" aria-label={monthName}>
+      <div className="grid grid-cols-7 gap-1 [&>*]:min-w-0" role="grid" aria-label={monthName}>
         {days.map((date, i) => {
           if (!date) return <div key={`blank-${i}`} />;
           const r = byDate.get(date);
@@ -147,11 +156,14 @@ export default function CalendarPage() {
               type="button"
               onClick={() => setSelected(date)}
               aria-label={`${formatDateLong(date)}: ${r ? STATUS_LABEL[r.status] : ''}${r?.sessionLabel ? `, ${r.sessionLabel}` : ''}`}
-              className={`flex min-h-[64px] flex-col items-start rounded-xl border p-1.5 text-left ${tone} ${isToday ? 'ring-2 ring-[#133632]' : ''} ${isSelected ? 'outline-2 outline-[#C9F477]' : ''}`}
+              className={`flex min-h-[68px] min-w-0 flex-col items-start rounded-xl border p-1 text-left sm:p-1.5 ${tone} ${isToday ? 'ring-2 ring-[#133632]' : ''} ${isSelected ? 'outline-2 outline-[#C9F477]' : ''}`}
             >
               <span className="text-sm font-bold">{Number(date.slice(8))}</span>
-              <span className="text-[11px] leading-tight">{r?.sessionLabel ?? (r?.type === 'rest' ? 'Rest' : r?.type === 'recovery' ? 'Recovery' : '')}</span>
-              <span className="text-[11px] font-semibold leading-tight">{r ? STATUS_LABEL[r.status] : ''}</span>
+              <span className="max-w-full text-[10px] leading-tight min-[360px]:text-[11px]">
+                {(r?.sessionLabel ?? (r?.type === 'rest' ? 'Rest' : r?.type === 'recovery' ? 'Recovery' : '')).split(' — ')[0]}
+              </span>
+              <span className="max-w-full text-[10px] font-semibold leading-tight min-[360px]:text-[11px] sm:hidden">{r ? STATUS_SHORT[r.status] : ''}</span>
+              <span className="hidden max-w-full text-[11px] font-semibold leading-tight sm:block">{r ? STATUS_LABEL[r.status] : ''}</span>
             </button>
           );
         })}
@@ -159,13 +171,13 @@ export default function CalendarPage() {
 
       {selectedRecord && (
         <Card className="mt-4">
-          <div className="flex items-start justify-between gap-2">
-            <div>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0">
               <h2 className="text-xl font-bold">{formatDateLong(selected)}</h2>
               <p className="text-sm text-[#172B29]/70">
                 {STATUS_LABEL[selectedRecord.status]}
                 {selectedRecord.sessionLabel ? ` · ${selectedRecord.sessionLabel}` : ''}
-                {pauseCovering ? ' · inside a pause window' : ''}
+                {pauseCovering ? ' · inside a pause you set' : ''}
               </p>
             </div>
             <Chip tone={selectedRecord.status === 'completed' ? 'good' : selectedRecord.status === 'missed' || selectedRecord.status === 'skipped' ? 'bad' : 'default'}>
@@ -175,13 +187,13 @@ export default function CalendarPage() {
 
           {selectedSession && (
             <p className="mt-2 text-sm">
-              Session: <Link href={`/workouts/${selectedSession.id}`} className="font-semibold text-[#133632] underline">{selectedSession.planDayLabel} — {selectedSession.status}</Link>
+              Session: <Link href={`/workouts/${selectedSession.id}`} className="font-semibold text-[#133632] underline">{selectedSession.planDayLabel} — {selectedSession.status === 'in_progress' ? 'in progress' : selectedSession.status}</Link>
             </p>
           )}
 
           <div className="mt-4 flex flex-wrap gap-2">
             {selectedRecord.type === 'training' && !selectedSession && selected >= today && (
-              <Link href="/today"><Btn>Open Today to start</Btn></Link>
+              <BtnLink href="/today">Open Today to start</BtnLink>
             )}
             {selectedRecord.type === 'training' && !selectedSession && selected >= today && (
               <Btn variant="secondary" onClick={() => setSkipOpen((v) => !v)}>Skip with reason</Btn>
@@ -190,7 +202,7 @@ export default function CalendarPage() {
 
           {skipOpen && (
             <div className="mt-3 rounded-xl border border-[#CBDAD2] p-3">
-              <p className="text-sm font-semibold">Skip with a reason (kept private)</p>
+              <p className="text-sm font-semibold">Skip with a reason (stored only in this browser)</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {SKIP_REASONS.map((r) => (
                   <button key={r} type="button" onClick={() => skip(r)} className="min-h-[44px] rounded-full border border-[#CBDAD2] bg-white px-3 text-sm font-semibold hover:bg-[#F7FAF7]">{r}</button>
@@ -204,13 +216,13 @@ export default function CalendarPage() {
               <p className="text-sm font-semibold">Move or swap this session (once)</p>
               <p className="text-sm text-[#172B29]/60">Move to a free or unscheduled date, or swap with another training session.</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <input type="date" value={moveDate} min={today} onChange={(e) => setMoveDate(e.target.value)} className={inputCls} aria-label="Move to date" />
+                <input type="date" value={moveDate} min={today} onChange={(e) => setMoveDate(e.target.value)} className={`${inputCls} sm:w-auto`} aria-label="Move to date" />
                 <Btn variant="secondary" disabled={!moveDate} onClick={requestMove}>Move / swap</Btn>
               </div>
               {moveWarning && (
                 <div className="mt-3 rounded-xl bg-amber-50 p-3">
                   <p className="text-sm font-semibold text-amber-900">{moveWarning}</p>
-                  <div className="mt-2 flex gap-2">
+                  <div className="mt-2 flex flex-wrap gap-2">
                     <Btn onClick={confirmMove}>Move anyway</Btn>
                     <Btn variant="secondary" onClick={() => { setMoveWarning(''); setMoveDate(''); }}>Keep rest day</Btn>
                   </div>
@@ -222,9 +234,9 @@ export default function CalendarPage() {
       )}
 
       <Card className="mt-4">
-        <h2 className="text-lg font-bold">Pause / vacation window</h2>
+        <h2 className="text-lg font-bold">Pause or holiday</h2>
         <p className="text-sm text-[#172B29]/70">
-          Planned training dates inside a pause are exempt from due counts. Completed and started dates stay intact.
+          Training dates inside a pause do not count as due. Completed and started dates stay as they were.
           {exemptCount > 0 ? ` ${exemptCount} training date${exemptCount === 1 ? '' : 's'} currently exempt in this view.` : ''}
         </p>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
@@ -241,9 +253,9 @@ export default function CalendarPage() {
         {state.pauses.length > 0 && (
           <ul className="mt-3 space-y-2">
             {state.pauses.map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-2 rounded-xl border border-[#CBDAD2] p-3 text-sm">
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CBDAD2] p-3 text-sm">
                 <span>
-                  Paused <strong>{p.fromDate}</strong> → <strong>{p.throughDate}</strong> · back on {addDaysISO(p.throughDate, 1)}
+                  Paused <strong>{formatDateLong(p.fromDate)}</strong> to <strong>{formatDateLong(p.throughDate)}</strong> · back on {formatDateLong(addDaysISO(p.throughDate, 1))}
                 </span>
                 <Btn variant="ghost" onClick={() => removePause(p.id)}>Remove</Btn>
               </li>

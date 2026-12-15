@@ -4,7 +4,7 @@ import credits from './photoCredits.json';
  * Genuine camera photographs only. photoCredits.json is the source of truth:
  * an exercise photo is displayed only when it has a complete provenance and
  * licence record. Exercises without an accurately matching licensed photo
- * fall back to the GIF, live 3D demo, or muscle diagram.
+ * fall back to written positions and a muscle diagram.
  */
 export interface PhotoCredit {
   localPath: string;

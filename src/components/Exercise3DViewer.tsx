@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type * as THREE from 'three';
 import type { Muscle, Pattern } from '@/data/exercises';
-import { motionSpecFor, poseFor, PHASE_END, PHASE_START } from '@/lib/motion3d';
-import { ExerciseFigure } from './ExerciseFigure';
+import { hasDefensible3D, motionSpecFor, poseFor, PHASE_END, PHASE_START } from '@/lib/motion3d';
 
 type ThreeModule = typeof import('three');
 
@@ -89,7 +88,7 @@ export function Exercise3DViewer({
   );
   const [staticReason, setStaticReason] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? '3D motion is paused because reduced motion is on. The start and end positions are shown below.'
+      ? 'The stylised 3D movement diagram is paused because reduced motion is on. The start and finish positions are below.'
       : '',
   );
   const [playing, setPlaying] = useState(
@@ -253,7 +252,7 @@ export function Exercise3DViewer({
       } catch {
         if (!cancelled) {
           setStatus('static');
-          setStaticReason('The 3D demo could not load. The start and end positions are shown below.');
+          setStaticReason('The stylised 3D movement diagram could not load. The start and finish positions are below.');
         }
         return;
       }
@@ -264,7 +263,7 @@ export function Exercise3DViewer({
       } catch {
         if (!cancelled) {
           setStatus('static');
-          setStaticReason('WebGL is not available on this device. The start and end positions are shown below.');
+          setStaticReason('WebGL is not available on this device. The start and finish positions are below.');
         }
         return;
       }
@@ -618,11 +617,19 @@ export function Exercise3DViewer({
     st.distance = Math.max(1.7, Math.min(4.5, st.distance + dir * 0.3));
   };
 
+  // Allowlist gate (see DEFENSIBLE_3D_SLUGS): callers decide via
+  // demoDecisionFor, and the viewer itself refuses every other slug so a
+  // wrong movement can never be mounted by mistake.
+  if (!hasDefensible3D(slug)) return null;
+
   if (status === 'static') {
     return (
       <div className={className}>
         <p className="mb-2 rounded-xl bg-amber-50 p-2 text-[13px] font-semibold text-amber-900">{staticReason}</p>
-        <ExerciseFigure pattern={pattern} startDescription={startDescription} endDescription={endDescription} />
+        <dl className="space-y-1 text-sm">
+          <div><dt className="inline font-semibold">Start: </dt><dd className="inline text-[#172B29]/80">{startDescription}</dd></div>
+          <div><dt className="inline font-semibold">Finish: </dt><dd className="inline text-[#172B29]/80">{endDescription}</dd></div>
+        </dl>
       </div>
     );
   }
@@ -634,14 +641,14 @@ export function Exercise3DViewer({
           ref={mountRef}
           className={`w-full touch-none ${compact ? 'h-48' : 'h-72'}`}
           role="img"
-          aria-label={`3D animated demonstration of ${name}. Drag to rotate, scroll to zoom.`}
+          aria-label={`Stylised 3D movement diagram of ${name} — a computer model, not footage. Drag to rotate, scroll to zoom.`}
         />
         {status === 'loading' && (
           <div className="skeleton absolute inset-0" aria-hidden="true" />
         )}
         {frozenPhase === undefined && (
           <span className="absolute left-2 top-2 rounded-full bg-[#C9F477] px-2.5 py-1 text-xs font-bold text-[#133632]">
-            3D demo · {spec.label}
+            3D animation (computer model) · {spec.label}
           </span>
         )}
         {showControls && (
@@ -649,7 +656,7 @@ export function Exercise3DViewer({
             <button
               type="button"
               onClick={() => setPlaying((v) => !v)}
-              aria-label={playing ? 'Pause 3D demo' : 'Play 3D demo'}
+              aria-label={playing ? 'Pause stylised 3D movement diagram' : 'Play stylised 3D movement diagram'}
               className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-white/90 px-3 text-sm font-bold text-[#133632]"
             >
               {playing ? '❚❚ Pause' : '▶ Play'}
@@ -667,12 +674,12 @@ export function Exercise3DViewer({
                 type="button"
                 onClick={() => setHighlight((v) => !v)}
                 aria-pressed={highlight}
-                aria-label="Highlight the muscles this exercise works"
+                aria-label="Highlight the approximate body region this exercise works"
                 className={`flex min-h-[44px] items-center justify-center rounded-xl px-3 text-sm font-bold ${
                   highlight ? 'bg-[#C9F477] text-[#133632]' : 'bg-white/90 text-[#133632]'
                 }`}
               >
-                ◆ Muscles
+                ◆ Body region
               </button>
             )}
             <div className="flex rounded-xl bg-white/90 p-0.5" role="group" aria-label="Pose">
@@ -682,7 +689,7 @@ export function Exercise3DViewer({
                   type="button"
                   onClick={() => setMode(m)}
                   aria-pressed={mode === m}
-                  className={`min-h-[40px] rounded-lg px-2.5 text-sm font-bold capitalize ${
+                  className={`min-h-[44px] rounded-lg px-2.5 text-sm font-bold capitalize ${
                     mode === m ? 'bg-[#133632] text-white' : 'text-[#133632]'
                   }`}
                 >

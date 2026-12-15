@@ -56,8 +56,8 @@ function Silhouette({
     role === 'primary' ? [RED, RED_STROKE] : role === 'secondary' ? [GREEN, GREEN_STROKE] : [GREY, GREY_STROKE];
 
   return (
-    <figure className="flex-1">
-      <svg viewBox="0 0 120 168" role="img" aria-label={`${side} view, primary muscles in red, secondary in green`} className="muscle-diagram mx-auto h-44 w-auto">
+    <figure className="min-w-0 flex-1">
+      <svg viewBox="0 0 120 168" role="img" aria-label={`${side} view, primary muscles in red, secondary in green`} className="muscle-diagram mx-auto h-44 w-auto max-w-full">
         {/* base figure: head, torso, limbs in flat grey */}
         <circle cx={60} cy={12} r={9.5} fill={GREY} stroke={GREY_STROKE} strokeWidth={1.5} />
         <path d="M55 21 L65 21 L63 29 L57 29 Z" fill={GREY} stroke={GREY_STROKE} strokeWidth={1.5} />

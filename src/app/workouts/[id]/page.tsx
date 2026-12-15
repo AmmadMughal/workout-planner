@@ -2,10 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import { useParams, useRouter } from 'next/navigation';
 import { useStore } from '@/lib/store';
-import { Btn, Card, Chip, Field, PageTitle, inputCls } from '@/components/ui';
+import { Btn, Card, Field, PageTitle, inputCls } from '@/components/ui';
 import { RestTimer } from '@/components/RestTimer';
 import { Confetti } from '@/components/Engagement';
 import { TopDonts } from '@/components/DosDonts';
@@ -19,21 +18,13 @@ import {
   uid,
 } from '@/lib/domain';
 import { getExercise, searchExercises } from '@/data/exercises';
-import { gifPathFor } from '@/lib/exerciseDetail';
+import { videoFor } from '@/data/exerciseVideos';
+import { ExerciseTechniqueMedia, StartFinishCues } from '@/components/ExerciseVideo';
 import { photoAltFor, photoPathFor } from '@/data/exercisePhotos';
 import { MuscleBodyMap } from '@/components/MuscleBodyMap';
 import Image from 'next/image';
 import type { WorkoutSession, WorkoutSet } from '@/lib/types';
 import { boundedFormNumber } from '@/lib/security';
-
-// 3D viewer is client-only and lazy — Three.js never ships on other pages.
-const Exercise3DViewer = dynamic(
-  () => import('@/components/Exercise3DViewer').then((m) => m.Exercise3DViewer),
-  {
-    ssr: false,
-    loading: () => <div className="skeleton h-48 rounded-2xl" aria-label="Loading 3D demo" />,
-  },
-);
 
 function SetRow({
   set,
@@ -52,8 +43,8 @@ function SetRow({
   const isTimed = ex?.trackingMode === 'timed';
   const isLoaded = ex?.trackingMode === 'loaded' || ex?.trackingMode === 'bodyweight';
   return (
-    <div className={`flex flex-wrap items-center gap-2 rounded-xl border border-[#CBDAD2] bg-white p-2 ${set.status === 'synced' ? 'animate-set-flash' : ''}`}>
-      <span className="w-14 text-sm font-bold">
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#CBDAD2] bg-white p-2">
+      <span className="min-w-14 text-sm font-bold">
         Set {set.position} {set.kind === 'warmup' ? '(warm-up)' : ''}
       </span>
       {isTimed ? (
@@ -62,7 +53,7 @@ function SetRow({
           <input
             type="number" min={0} max={86400} value={set.durationS ?? ''} disabled={!editable}
             onChange={(e) => onChange({ durationS: boundedFormNumber(e.target.value, 0, 86400) ?? undefined })}
-            className="w-20 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} seconds`}
+            className="min-h-[44px] w-20 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} seconds`}
           />
         </label>
       ) : (
@@ -72,7 +63,7 @@ function SetRow({
             <input
               type="number" min={0} max={200} value={set.reps ?? ''} disabled={!editable}
               onChange={(e) => onChange({ reps: boundedFormNumber(e.target.value, 0, 200) ?? undefined })}
-              className="w-20 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} reps`}
+              className="min-h-[44px] w-20 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} reps`}
             />
           </label>
           {isLoaded && (
@@ -81,7 +72,7 @@ function SetRow({
               <input
                 type="number" min={0} max={2000} step={0.5} value={set.loadKg ?? ''} disabled={!editable}
                 onChange={(e) => onChange({ loadKg: boundedFormNumber(e.target.value, 0, 2000) ?? undefined })}
-                className="w-20 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} load in kilograms`}
+                className="min-h-[44px] w-20 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} load in kilograms`}
               />
             </label>
           )}
@@ -91,7 +82,7 @@ function SetRow({
               <input
                 type="number" min={0} max={2000} step={0.5} value={set.assistanceKg ?? ''} disabled={!editable}
                 onChange={(e) => onChange({ assistanceKg: boundedFormNumber(e.target.value, 0, 2000) ?? undefined })}
-                className="w-20 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} assistance in kilograms`}
+                className="min-h-[44px] w-20 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} assistance in kilograms`}
               />
             </label>
           )}
@@ -102,12 +93,9 @@ function SetRow({
         <input
           type="number" min={0} max={10} value={set.rir ?? ''} disabled={!editable}
           onChange={(e) => onChange({ rir: boundedFormNumber(e.target.value, 0, 10) ?? undefined })}
-          className="w-14 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} reps in reserve`}
+          className="min-h-[44px] w-14 rounded-lg border border-[#CBDAD2] px-2 py-1.5 tabular-nums" aria-label={`Set ${set.position} reps in reserve`}
         />
       </label>
-      <span className={`text-xs font-semibold ${set.status === 'pending' ? 'text-amber-800' : 'text-green-800'}`} role="status">
-        {set.status === 'pending' ? '● Pending' : '● Synced'}
-      </span>
       {editable && (
         <button type="button" onClick={onDelete} aria-label={`Delete set ${set.position}`} className="ml-auto flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-red-300 text-red-800">
           ✕
@@ -125,34 +113,15 @@ export default function WorkoutPage() {
   const session = state.sessions.find((s) => s.id === sessionId);
   const [activeExercise, setActiveExercise] = useState<string | null>(null);
   const [addSearch, setAddSearch] = useState('');
-  const [ackQueue, setAckQueue] = useState(false);
+  // One technique sheet mounted at a time, and only once it is opened.
+  const [techniqueId, setTechniqueId] = useState<string | null>(null);
   const [showSummary, setShowSummary] = useState(false);
-
-  // Simulate the sync queue: pending sets become synced shortly after save when online.
-  useEffect(() => {
-    if (!session) return;
-    const pending = session.exercises.flatMap((e) => e.sets).some((s) => s.status === 'pending');
-    if (!pending) return;
-    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
-    const t = setTimeout(() => {
-      update((prev) => ({
-        ...prev,
-        sessions: prev.sessions.map((s) =>
-          s.id === sessionId
-            ? { ...s, exercises: s.exercises.map((e) => ({ ...e, sets: e.sets.map((set) => ({ ...set, status: 'synced' as const })) })) }
-            : s,
-        ),
-      }));
-    }, 900);
-    return () => clearTimeout(t);
-  }, [session, sessionId, update]);
 
   const editable = useMemo(() => {
     if (!session) return false;
     return diffDaysISO(session.localDate, todayISO()) <= 7;
   }, [session]);
 
-  const pendingCount = session?.exercises.flatMap((e) => e.sets).filter((s) => s.status === 'pending').length ?? 0;
   const volume = session ? sessionVolumeKg(session, getExercise) : 0;
   const workingSets = session ? countWorkingSets(session) : 0;
   const [elapsedMin, setElapsedMin] = useState(0);
@@ -202,9 +171,9 @@ export default function WorkoutPage() {
     const prevWorking = ex.sets.filter((s) => s.kind === 'working').at(-1);
     const set: WorkoutSet = {
       id: uid(), position, kind, side: 'both',
-      reps: kind === 'working' ? ex.target.repsMax : undefined,
+      // Load only: reps and seconds are what was actually performed, so
+      // they start empty rather than as a target that could be saved as done.
       loadKg: ex.target.loadKg,
-      durationS: ex.target.durationSeconds,
       status: 'pending', createdAt: new Date().toISOString(),
     };
     patchSession((s) => ({
@@ -355,12 +324,10 @@ export default function WorkoutPage() {
         <RestTimer defaultSeconds={90} />
       </div>
 
-      {pendingCount > 0 && (
-        <p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">
-          {pendingCount} set{pendingCount === 1 ? '' : 's'} pending sync. They are saved on this device and will
-          show Synced shortly. Finish requires acknowledging queued changes.
-        </p>
-      )}
+      <p className="mb-4 text-sm text-[#172B29]/70">
+        Stored in this browser — there is no server and no sync. Export a backup from Settings if you
+        want a copy elsewhere.
+      </p>
       {!editable && (
         <p className="mb-4 rounded-xl bg-[#e6efe9] p-3 text-sm">
           This session is more than 7 days old, so sets are read-only. Recent records stay editable for 7 days.
@@ -398,13 +365,18 @@ export default function WorkoutPage() {
                 aria-expanded={open}
               >
                 <span className="relative h-16 w-[4.5rem] shrink-0 overflow-hidden rounded-lg bg-[#e6efe9]">
-                  {photoPathFor(ex.slug) ? (
+                  {videoFor(ex.slug) ? (
+                    <>
+                      <Image src={videoFor(ex.slug)!.posterPath} alt="" fill sizes="72px" className="object-cover" loading="lazy" />
+                      <span className="absolute bottom-1 left-1 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                        ▶ Video
+                      </span>
+                    </>
+                  ) : photoPathFor(ex.slug) ? (
                     <Image src={photoPathFor(ex.slug)!} alt={photoAltFor(ex.slug) ?? `${ex.name} photograph`} fill sizes="72px" className="object-cover" loading="lazy" />
-                  ) : gifPathFor(ex.slug) ? (
-                    <Image src={gifPathFor(ex.slug)!} alt={`${ex.name} — animated demo`} fill sizes="72px" className="object-cover" loading="lazy" />
                   ) : (
-                    <span className="block h-full w-full p-1 [&_svg]:h-full [&_svg]:w-auto [&_figcaption]:hidden">
-                      <MuscleBodyMap primaryMuscles={ex.primaryMuscles} secondaryMuscles={ex.secondaryMuscles} views="front" bare />
+                    <span className="flex h-full w-full items-center justify-center p-1 [&>div]:gap-0.5 [&_svg]:h-12 [&_svg]:w-auto [&_figcaption]:hidden">
+                      <MuscleBodyMap primaryMuscles={ex.primaryMuscles} secondaryMuscles={ex.secondaryMuscles} views="both" bare />
                     </span>
                   )}
                 </span>
@@ -435,38 +407,34 @@ export default function WorkoutPage() {
 
               {open && (
                 <div className="mt-3 space-y-3 border-t border-[#CBDAD2] pt-3">
-                  <details>
-                    <summary className="cursor-pointer text-sm font-semibold text-[#133632]">View technique</summary>
-                    <div className="mt-2">
-                      {photoPathFor(ex.slug) && (
-                        <div className="relative mb-2 aspect-[16/10] overflow-hidden rounded-xl">
-                          <Image src={photoPathFor(ex.slug)!} alt={photoAltFor(ex.slug) ?? `${ex.name} photograph`} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" loading="lazy" />
-                        </div>
-                      )}
-                      <Exercise3DViewer
-                        slug={ex.slug}
-                        pattern={ex.pattern}
-                        name={ex.name}
-                        startDescription={ex.startDescription}
-                        endDescription={ex.endDescription}
-                        compact
-                        showControls={false}
-                      />
-                      <ul className="mt-2 list-disc pl-5 text-sm text-[#172B29]/80">
-                        {ex.cues.map((c) => <li key={c}>{c}</li>)}
-                      </ul>
+                  <details
+                    open={techniqueId === sex.id}
+                    onToggle={(e) => setTechniqueId(e.currentTarget.open ? sex.id : null)}
+                  >
+                    <summary className="flex min-h-[44px] cursor-pointer items-center text-sm font-semibold text-[#133632]">
+                      View technique{videoFor(ex.slug) ? ' — video' : ''}
+                    </summary>
+                    {techniqueId === sex.id && (
                       <div className="mt-2">
-                        <TopDonts donts={ex.donts} limit={2} />
+                        {/* Mounted on first open only; inline video never autoplays. */}
+                        <ExerciseTechniqueMedia exercise={ex} variant="inline" />
+                        <StartFinishCues exercise={ex} />
+                        <ul className="mt-2 list-disc pl-5 text-sm text-[#172B29]/80">
+                          {ex.cues.map((c) => <li key={c}>{c}</li>)}
+                        </ul>
+                        <div className="mt-2">
+                          <TopDonts donts={ex.donts} limit={2} />
+                        </div>
+                        <p className="mt-2 text-sm">
+                          <Link href={`/exercises/${ex.slug}`} className="font-semibold text-[#133632] underline">Open the full technique page — steps, positions and muscle diagram</Link>
+                        </p>
                       </div>
-                      <p className="mt-2 text-sm">
-                        <Link href={`/exercises/${ex.slug}`} className="font-semibold text-[#133632] underline">Open the full technique page — GIF, 3D demo and muscle diagram</Link>
-                      </p>
-                    </div>
+                    )}
                   </details>
 
                   {prevSets && prevSets.length > 0 && (
                     <p className="text-sm text-[#172B29]/70">
-                      Previous: {prevSets.map((s) => `${s.reps} reps${s.loadKg ? ` @ ${s.loadKg} kg` : ''}`).join(' · ')}
+                      Previous: {prevSets.map((s) => s.reps ? `${s.reps} reps${s.loadKg ? ` @ ${s.loadKg} kg` : ''}` : s.durationS ? `${s.durationS}s` : s.loadKg ? `${s.loadKg} kg` : 'set logged').join(' · ')}
                     </p>
                   )}
 
@@ -532,7 +500,7 @@ export default function WorkoutPage() {
                   )}
                   {sex.discomfort && (
                     <p className="text-sm font-semibold text-red-800">
-                      Discomfort flagged — load increases are suppressed for this exercise. Consider repeating the current load or a reviewed alternative.
+                      Discomfort flagged — load increases are suppressed for this exercise. Consider repeating the current load or choosing an alternative.
                     </p>
                   )}
                   {!finished && ex.alternatives.length > 0 && (
@@ -563,8 +531,8 @@ export default function WorkoutPage() {
             <ul className="mt-1 space-y-1">
               {searchResults.map((r) => (
                 <li key={r.slug}>
-                  <button type="button" onClick={() => addExercise(r.slug)} className="flex min-h-[44px] w-full items-center justify-between rounded-lg border border-[#CBDAD2] bg-white px-3 text-left text-sm font-semibold hover:bg-[#F7FAF7]">
-                    <span>{r.name}</span>
+                  <button type="button" onClick={() => addExercise(r.slug)} className="flex min-h-[44px] w-full flex-wrap items-center justify-between gap-x-2 gap-y-0.5 rounded-lg border border-[#CBDAD2] bg-white px-3 py-2 text-left text-sm font-semibold hover:bg-[#F7FAF7]">
+                    <span className="min-w-0">{r.name}</span>
                     <span className="text-[#172B29]/60">{r.primaryMuscles.join(', ')}</span>
                   </button>
                 </li>
@@ -582,17 +550,11 @@ export default function WorkoutPage() {
             {allRequiredMet ? ' — all met.' : ' — not all met yet.'}
             {' '}Partial keeps everything you logged and labels the session clearly.
           </p>
-          {pendingCount > 0 && (
-            <label className="mt-3 flex min-h-[44px] items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3">
-              <input type="checkbox" checked={ackQueue} onChange={(e) => setAckQueue(e.target.checked)} className="mt-1 h-5 w-5 accent-[#133632]" />
-              <span className="text-sm font-semibold">I understand {pendingCount} set{pendingCount === 1 ? ' is' : 's are'} still pending sync and will finish anyway.</span>
-            </label>
-          )}
           <div className="mt-3 flex flex-wrap gap-2">
-            <Btn disabled={!canComplete || (pendingCount > 0 && !ackQueue)} onClick={() => finish('completed')}>
+            <Btn disabled={!canComplete} onClick={() => finish('completed')}>
               Finish — complete
             </Btn>
-            <Btn variant="secondary" disabled={!canPartial || (pendingCount > 0 && !ackQueue)} onClick={() => finish('partial')}>
+            <Btn variant="secondary" disabled={!canPartial} onClick={() => finish('partial')}>
               Finish as partial
             </Btn>
             <Btn variant="ghost" onClick={() => router.push('/today')}>Exit (resume later)</Btn>

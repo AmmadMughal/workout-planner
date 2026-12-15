@@ -7,8 +7,9 @@ import { isValidEmail } from '@/lib/security';
 import { Btn, Card, Field, PageTitle, inputCls } from '@/components/ui';
 
 /**
- * Local demo sign-in: any email works, no password, no server.
- * The account is stored locally and scoped to its own localStorage key.
+ * A profile on this device, not a sign-in: the email is unverified, there is
+ * no password and no server, and it only separates profiles in this browser.
+ * The /sign-in route is kept so existing links keep working.
  */
 export default function SignInPage() {
   const [email, setEmail] = useState('');
@@ -29,10 +30,10 @@ export default function SignInPage() {
 
   return (
     <div className="mx-auto max-w-md">
-      <PageTitle title="Sign in" sub="Local demo sign-in — any email works. Nothing leaves this device." />
+      <PageTitle title="Your profile on this device" sub="No password and no cloud account. An email here only separates profiles in this browser." />
       <Card>
         <form onSubmit={submit} className="space-y-4">
-          <Field label="Email address">
+          <Field label="Email (only used to separate profiles in this browser)">
             <input
               type="email"
               autoComplete="email"
@@ -50,14 +51,13 @@ export default function SignInPage() {
             </p>
           ) : null}
           <Btn type="submit" className="w-full">
-            Continue
+            Open my profile
           </Btn>
         </form>
         <p className="mt-4 text-sm text-[#172B29]/60">
-          This is not a secure sign-in: there is no password, no server and no cloud account in
-          this release (v1). The email only picks a local profile in this browser, and it is not
-          verified — anyone who can use this device or browser profile can open that profile and
-          read its data. Do not reuse a sensitive address here if that matters to you.
+          This is not a secure account: the email is not verified and the data is not encrypted, so
+          anyone who can use this device or browser profile can open that profile and read its data.
+          Don&apos;t use a sensitive email here if that matters to you.
         </p>
         <p className="mt-2 text-sm">
           Just looking?{' '}
@@ -69,7 +69,7 @@ export default function SignInPage() {
               router.push('/demo');
             }}
           >
-            Continue as demo
+            Look at the sample data instead
           </button>
         </p>
       </Card>

@@ -1,11 +1,17 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Btn } from '@/components/ui';
-import { AnimatedCounter } from '@/components/Engagement';
+import { BtnLink } from '@/components/ui';
 import { EXERCISES } from '@/data/exercises';
 import { RECIPES } from '@/data/recipes';
 import { TEMPLATES } from '@/data/templates';
 import { Marquee } from '@/components/Marquee';
+import { PHOTO_CREDITS } from '@/data/exercisePhotos';
+
+/** Alt text comes from the photo manifest, so it can never drift from the
+ *  photograph actually shown. */
+function photoAlt(path: string): string {
+  return PHOTO_CREDITS.find((photo) => photo.localPath === path)?.alt ?? '';
+}
 
 const WEEK = [
   { day: 'Sat', label: 'Push A' },
@@ -20,19 +26,19 @@ const WEEK = [
 export default function LandingPage() {
   return (
     <div>
-      <header className="flex items-center justify-between py-2">
-        <span className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#133632] text-lg font-bold text-[#C9F477]" aria-hidden="true">
+      <header className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
+        <span className="mr-auto flex min-w-0 items-center gap-2">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#133632] text-lg font-bold text-[#C9F477]" aria-hidden="true">
             W
           </span>
-          <span className="text-lg font-bold">Workout Planner</span>
+          <span className="text-base font-bold leading-tight min-[400px]:text-lg">Workout Planner</span>
         </span>
-        <nav className="flex gap-2" aria-label="Public">
+        <nav className="flex flex-wrap gap-2" aria-label="Public">
           <Link href="/demo" className="flex min-h-[44px] items-center rounded-xl px-3 font-semibold text-[#133632] hover:bg-[#e6efe9]">
-            View demo
+            Sample data
           </Link>
           <Link href="/sign-in" className="flex min-h-[44px] items-center rounded-xl bg-[#133632] px-4 font-semibold text-white">
-            Sign in
+            Your profile
           </Link>
         </nav>
       </header>
@@ -40,7 +46,7 @@ export default function LandingPage() {
       <section className="relative mt-8 overflow-hidden rounded-3xl text-white">
         <Image
           src="/hero.jpg"
-          alt="Athlete performing a barbell squat in a dark gym"
+          alt={photoAlt('/hero.jpg')}
           fill
           priority
           sizes="(max-width: 1024px) 100vw, 1024px"
@@ -48,46 +54,41 @@ export default function LandingPage() {
         />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#0b211e]/95 via-[#133632]/80 to-[#133632]/30" />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#0b211e]/70 via-transparent to-transparent" />
-        <div className="relative p-6 sm:p-10">
+        <div className="relative p-5 min-[400px]:p-6 sm:p-10">
           <p className="inline-block rounded-full border border-[#C9F477]/70 bg-black/30 px-3 py-1 text-xs font-bold uppercase tracking-widest text-[#C9F477]">
             6-day Push / Pull / Legs · Friday rest
           </p>
-          <h1 className="mt-4 max-w-3xl text-6xl leading-[0.98] font-extrabold tracking-tight sm:text-7xl lg:text-8xl">
+          <h1 className="mt-4 max-w-3xl text-[2.6rem] leading-[0.98] font-extrabold tracking-tight min-[400px]:text-6xl sm:text-7xl lg:text-8xl">
             Train hard.<br />Live fully.<br /><span className="text-[#C9F477]">Stronger every week.</span>
           </h1>
           <p className="mt-4 max-w-xl text-lg font-semibold text-white sm:text-xl">
             Gym or home — your plan, your pace.
           </p>
           <p className="mt-2 max-w-xl text-white/85">
-            Pick a training plan that fits the days you actually have, record what really happened in
-            the gym, plan meals with reviewed recipes, and watch your streak grow. No sign-in needed
-            to look around.
+            Choose a plan for the days you actually have, log what you actually did, plan meals,
+            and see your progress. Your data stays on this device, and there is no account to make.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/demo">
-              <Btn className="!bg-[#C9F477] !text-[#133632] hover:!bg-[#b8e866]">Try the public demo</Btn>
-            </Link>
-            <Link href="/onboarding">
-              <Btn variant="secondary" className="!border-white/40 !bg-white/10 !text-white backdrop-blur hover:!bg-white/20">
-                Set up my plan
-              </Btn>
-            </Link>
+            <BtnLink href="/demo" className="!bg-[#C9F477] !text-[#133632] hover:!bg-[#b8e866]">Try the sample data</BtnLink>
+            <BtnLink href="/onboarding" variant="secondary" className="!border-white/40 !bg-white/10 !text-white backdrop-blur hover:!bg-white/20">
+              Set up my plan
+            </BtnLink>
           </div>
-          <p className="mt-4 text-sm text-white/60">
-            Adults 18+. Your data stays on your device in this release — export or delete it any time.
+          <p className="mt-4 text-sm text-white/80">
+            Adults 18+. No account · works in your browser · export or delete your data any time.
           </p>
-          <dl className="mt-6 flex flex-wrap gap-6 text-white">
+          <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-white">
             <div>
-              <dt className="text-sm text-white/60">Exercises</dt>
-              <dd className="text-3xl font-bold"><AnimatedCounter value={EXERCISES.length} /></dd>
+              <dt className="text-sm text-white/80">Exercises</dt>
+              <dd className="text-3xl font-bold">{EXERCISES.length}</dd>
             </div>
             <div>
-              <dt className="text-sm text-white/60">Recipes</dt>
-              <dd className="text-3xl font-bold"><AnimatedCounter value={RECIPES.length} /></dd>
+              <dt className="text-sm text-white/80">Recipes</dt>
+              <dd className="text-3xl font-bold">{RECIPES.length}</dd>
             </div>
             <div>
-              <dt className="text-sm text-white/60">Plan templates</dt>
-              <dd className="text-3xl font-bold"><AnimatedCounter value={TEMPLATES.length} /></dd>
+              <dt className="text-sm text-white/80">Plan templates</dt>
+              <dd className="text-3xl font-bold">{TEMPLATES.length}</dd>
             </div>
           </dl>
         </div>
@@ -105,11 +106,11 @@ export default function LandingPage() {
           Saturday to Thursday training, Friday rest. Every day is yours to change: turn any day
           off or back on and the plan adapts.
         </p>
-        <div className="mt-4 grid grid-cols-7 gap-1 sm:gap-2">
+        <div className="mt-4 grid grid-cols-4 gap-1.5 sm:grid-cols-7 sm:gap-2">
           {WEEK.map((d, i) => (
             <div
               key={d.day}
-              className={`animate-fade-up rounded-xl border p-2 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-md sm:p-3 ${
+              className={`animate-fade-up min-w-0 rounded-xl border p-2 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-md sm:p-3 ${
                 d.label === 'Rest' ? 'border-[#CBDAD2] bg-white' : 'border-[#133632] bg-[#C9F477]/40'
               }`}
               style={{ animationDelay: `${i * 0.07}s` }}
@@ -129,12 +130,12 @@ export default function LandingPage() {
         <p className="mt-1 text-[#172B29]/70">Gym or home — the same Push / Pull / Legs structure, with the right equipment for where you train.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {[
-            { href: '/plans/template/ppl-6d', img: '/hero.jpg', alt: 'Athlete performing a barbell squat', title: 'PPL 6-day · Gym', meta: 'Push / Pull / Legs · 6 days · barbell, cable, machine' },
-            { href: '/plans/template/ppl-6d-home', img: '/home-workout.jpg', alt: 'Athlete training with dumbbells at home', title: 'PPL 6-day · Home', meta: 'Same 6 days, home swaps · dumbbells, bands, bodyweight' },
-            { href: '/plans/template/home-full-body', img: '/home-band.jpg', alt: 'Athlete training with a resistance band at home', title: 'Full Body · Home', meta: '2–3 days a week · dumbbell + band' },
+            { href: '/plans/template/ppl-6d', img: '/hero.jpg', title: 'PPL 6-day · Gym', meta: 'Push / Pull / Legs · 6 days · barbell, cable, machine' },
+            { href: '/plans/template/ppl-6d-home', img: '/home-workout.jpg', title: 'PPL 6-day · Home', meta: 'Same 6 days, home swaps · dumbbells, bands, bodyweight' },
+            { href: '/plans/template/home-full-body', img: '/home-band.jpg', title: 'Full Body · Home', meta: '2–3 days a week · dumbbell + band' },
           ].map((c) => (
             <Link key={c.href} href={c.href} className="group relative block h-56 overflow-hidden rounded-2xl sm:h-64">
-              <Image src={c.img} alt={c.alt} fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover transition-transform duration-300 group-hover:scale-105" />
+              <Image src={c.img} alt={photoAlt(c.img)} fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover transition-transform duration-300 group-hover:scale-105" />
               <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" aria-hidden="true" />
               <span className="absolute inset-x-0 bottom-0 p-5">
                 <span className="block text-2xl font-extrabold leading-tight text-white">{c.title}</span>
@@ -146,30 +147,28 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="mt-10 grid gap-4 sm:grid-cols-3" aria-label="What you get">
+      <h2 className="mt-10 text-2xl font-bold">What you get</h2>
+      <section className="mt-4 grid gap-4 sm:grid-cols-3" aria-label="What you get">
         {[
           {
             title: 'Training plans that fit',
-            body: 'Full Body, Upper/Lower, Push/Pull/Legs and muscle splits — or build your own. Days are fully dynamic: any weekday can be training, rest, active recovery or unscheduled.',
+            body: 'Full Body, Upper/Lower, Push/Pull/Legs and muscle splits — or build your own. Any weekday can be training, rest, active recovery or unscheduled, and you can change it later.',
             img: '/gym-dumbbells.jpg',
-            imgAlt: 'Dumbbell rack in a dark gym',
           },
           {
             title: 'A logger built for the gym floor',
-            body: 'One-handed set entry, copy-previous values, a rest timer that survives screen lock, and progression suggestions only after two full top-of-range sessions.',
+            body: 'One-handed set entry, copy-previous values, a rest timer that keeps correct time if the screen locks, and progression suggestions only after two full top-of-range sessions.',
             img: '/gym-stretch.jpg',
-            imgAlt: 'Athlete stretching on a gym mat before training',
           },
           {
             title: 'Meals and progress, honestly counted',
-            body: 'Reviewed recipes including South Asian meals, allergen exclusions that actually exclude, planned vs eaten totals, streaks and adherence that treat rest days as neutral.',
+            body: 'Recipes with ingredient weights and estimated nutrition, including South Asian meals. Allergen and diet exclusions apply to suggestions and the starter week, and rest days never count against adherence.',
             img: '/meal-healthy.jpg',
-            imgAlt: 'Healthy high-protein meal bowl with chicken, rice and vegetables',
           },
         ].map((f, i) => (
           <article key={f.title} className="animate-fade-up overflow-hidden rounded-2xl border border-[#CBDAD2] bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-lg" style={{ animationDelay: `${i * 0.1}s` }}>
             <span className="relative block h-36 w-full overflow-hidden">
-              <Image src={f.img} alt={f.imgAlt} fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover transition-transform duration-300 hover:scale-105" />
+              <Image src={f.img} alt={photoAlt(f.img)} fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover transition-transform duration-300 hover:scale-105" />
             </span>
             <span className="block p-5">
               <h3 className="text-lg font-bold">{f.title}</h3>
@@ -183,8 +182,9 @@ export default function LandingPage() {
         <h2 className="text-xl font-bold">How it works</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-[#172B29]/80">
           <li>
-            <strong className="text-[#172B29]">Preview the demo</strong> — see a real plan, a logged
-            workout and a meal week without signing in.
+            <strong className="text-[#172B29]">Preview the sample data</strong> — an example plan
+            with sample logged workouts and a meal week, so you can try the features first. Nothing
+            in it is a real person&apos;s training.
           </li>
           <li>
             <strong className="text-[#172B29]">Set up in six steps</strong> — goal, training days and
@@ -192,14 +192,17 @@ export default function LandingPage() {
           </li>
           <li>
             <strong className="text-[#172B29]">Train, log, eat, repeat</strong> — Today tells you what
-            is due; Progress shows streaks, volume and records.
+            is due; Progress shows streaks, adherence, volume and per-exercise trends.
           </li>
         </ol>
         <div className="mt-5">
-          <Link href="/demo">
-            <Btn>Open the demo</Btn>
-          </Link>
+          <BtnLink href="/demo">Open the sample data</BtnLink>
         </div>
+        <p className="mt-5 border-t border-[#CBDAD2] pt-4 text-sm text-[#172B29]/70">
+          What this isn&apos;t: there is no app server or cloud account, no coach and no notifications.
+          Plans, recipes and example starting loads are general wellness content, not medical or
+          dietitian advice — choose loads you can control, and check labels for allergens.
+        </p>
       </section>
     </div>
   );

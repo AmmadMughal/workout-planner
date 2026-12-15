@@ -305,9 +305,13 @@ export function seedDemoState(accountId: string): AppState {
 
 /* ------------------------------------------------------------ context */
 
+/** Whether the most recent write to this browser's storage actually landed. */
+export type PersistenceStatus = 'idle' | 'saved' | 'unavailable';
+
 interface StoreApi {
   state: AppState;
   loaded: boolean;
+  persistence: PersistenceStatus;
   update: (fn: (prev: AppState) => AppState) => void;
   setAccount: (accountId: string, email: string | null) => void;
   signOut: () => void;
@@ -351,6 +355,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // The exact fresh state produced by a deletion: never written back, so
   // "delete all my data" really leaves no stored profile behind.
   const deletedState = useRef<AppState | null>(null);
+  const [persistence, setPersistence] = useState<PersistenceStatus>('idle');
 
   useEffect(() => {
     // Hydration-safe: stored state loads only after mount so the first
@@ -360,26 +365,43 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!state || state === deletedState.current) return;
+    if (!state) return;
+    // Report the real outcome of the write below, so no screen can claim
+    // "Saved" for a write this browser refused (private mode, full storage).
+    const report = (next: PersistenceStatus) =>
+      setPersistence((prev) => (prev === next ? prev : next));
+    if (state === deletedState.current) {
+      report('idle');
+      return;
+    }
     try {
       // Persist the sanitized form too, so out-of-range form values or stray
       // keys never reach storage even if a component forgot to validate.
       const clean = sanitizeAppState(state, state.accountId, createFreshState(state.accountId, null));
-      if (!clean) return;
+      if (!clean) {
+        report('unavailable');
+        return;
+      }
       window.localStorage.setItem(storageKey(clean.accountId), JSON.stringify(clean));
       window.localStorage.setItem(ACCOUNT_KEY, clean.accountId);
+      report('saved');
     } catch {
-      // storage full / unavailable — state still works in memory
+      // Storage full / unavailable — state still works in memory, and the
+      // shell says so instead of letting the user close the tab on it.
+      report('unavailable');
     }
   }, [state]);
 
   const api = useMemo<StoreApi>(() => {
     const update = (fn: (prev: AppState) => AppState) => {
+      // The previous write's outcome must not be shown for this change.
+      setPersistence('idle');
       setState((prev) => (prev ? fn(prev) : prev));
     };
     return {
       state: state ?? createFreshState(accountId, null),
       loaded: state !== null,
+      persistence,
       update,
       setAccount: (id: string, email: string | null) => {
         if (!isValidAccountId(id)) return;
@@ -406,7 +428,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setState(fresh);
       },
     };
-  }, [state, accountId]);
+  }, [state, accountId, persistence]);
 
   return <StoreContext.Provider value={api}>{children}</StoreContext.Provider>;
 }

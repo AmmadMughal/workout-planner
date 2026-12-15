@@ -28,7 +28,9 @@ function day(label: string, exercises: PlanDayExercise[]): PlanDay {
   return { id: uid(), label, exercises };
 }
 
-const REVIEWER = 'Workout Planner content review · 2026-12-01';
+/* No named or qualified reviewer stands behind these templates, so nothing
+   here claims a professional review; the field stays for schema compatibility. */
+const REVIEWER = 'Workout Planner template';
 
 export const TEMPLATES: PlanTemplate[] = [
   {
@@ -37,7 +39,7 @@ export const TEMPLATES: PlanTemplate[] = [
     name: 'Push / Pull / Legs — 6 days (A/B)',
     shortName: 'PPL 6-day',
     description:
-      'The reference schedule, seeded exactly: Push, Pull and Legs, each twice a week with A and B variations. Saturday–Thursday training, Friday off, 60–70 minute sessions, plus a daily 10,000-step target. The days are fully yours — turn any day on or off and the sessions spread across the days you choose.',
+      'Push, Pull and Legs, each twice a week with A and B variations. Saturday–Thursday training, Friday off, about 60–70 minute sessions. The days are fully yours — turn any day on or off and the sessions spread across the days you choose. Starting loads are examples to change, not a prescription.',
     minDays: 3,
     maxDays: 6,
     adaptive: true,
@@ -383,7 +385,7 @@ export function templatesForMode(mode: 'gym' | 'home'): PlanTemplate[] {
 
 // ---------------------------------------------------------------------------
 // Home PPL — derived from the gym PPL 6-day template: same six days, same
-// sets/reps/rest, every exercise swapped to its reviewed home version
+// sets/reps/rest, every exercise swapped to its home version
 // (dumbbell / band / bodyweight). Built at module load so it can never drift
 // from the gym template's structure.
 // ---------------------------------------------------------------------------

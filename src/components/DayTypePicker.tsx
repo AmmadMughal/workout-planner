@@ -35,7 +35,7 @@ export function DayTypePicker({
           key={d.iso}
           className="flex flex-col gap-2 rounded-xl border border-[#CBDAD2] bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
         >
-          <span className="w-24 text-base font-semibold text-[#172B29]">{d.long}</span>
+          <span className="shrink-0 text-base font-semibold text-[#172B29] sm:w-24">{d.long}</span>
           <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={`${d.long} day type`}>
             {DAY_TYPE_LABELS.map((opt) => {
               const selected = value[d.iso] === opt.type;

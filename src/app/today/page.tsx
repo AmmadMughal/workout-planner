@@ -4,13 +4,14 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useStore, activePlan } from '@/lib/store';
-import { Btn, Card, Chip, EmptyState, PageTitle } from '@/components/ui';
+import { Btn, BtnLink, Card, Chip, EmptyState, PageTitle } from '@/components/ui';
 import { WeekStrip } from '@/components/WeekStrip';
 import { DayTabPills } from '@/components/DayTabPills';
 import { EmptyArt } from '@/components/Illustrations';
 import { AnimatedCounter, StreakFlame } from '@/components/Engagement';
 import { addDaysISO, buildDayRecords, computeCurrentStreak, countWorkingSets, deriveWeekSchedule, formatDateLong, todayISO, uid, weekStartISO } from '@/lib/domain';
 import { getExercise } from '@/data/exercises';
+import { getRecipe } from '@/data/recipes';
 import { getTemplate, templateMode } from '@/data/templates';
 import { ModeToggle } from '@/components/ModeToggle';
 import { SessionCard, sessionImage } from '@/components/SessionCard';
@@ -105,7 +106,7 @@ function TodayInner() {
     const targetType = target ? plan?.weekdayMap[target.isoDay] : undefined;
     if (targetType === 'rest') {
       setMoveWarning(
-        `Warning: ${targetDate} is a planned rest day you chose. Moving this session there replaces your rest day.`,
+        `Warning: ${formatDateLong(targetDate)} is a planned rest day you chose. Moving this session there replaces your rest day.`,
       );
     } else {
       setMoveWarning('');
@@ -174,7 +175,7 @@ function TodayInner() {
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
             <StreakFlame count={currentStreak} />
             <div>
-              <p className="text-sm font-semibold text-[#172B29]/60">Working sets this week</p>
+              <p className="text-sm font-semibold text-[#172B29]/60">Working sets, last 7 days</p>
               <p className="text-2xl font-bold"><AnimatedCounter value={weekSets} /></p>
             </div>
             <div>
@@ -194,35 +195,33 @@ function TodayInner() {
           body="Choose a template or build a custom plan — or browse the library without one."
           art={<EmptyArt variant="workout" />}
           action={
-            <Link href="/onboarding">
-              <Btn>Set up my plan</Btn>
-            </Link>
+            <BtnLink href="/onboarding">Set up my plan</BtnLink>
           }
         />
       )}
 
       {plan && dayEntry && dayEntry.type === 'rest' && (
         <Card className="mb-4">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-xl font-bold">Planned rest</h2>
             <Chip>Rest day</Chip>
           </div>
-          <p className="mt-2 text-lg font-semibold text-[#133632]">Full recovery. Muscle grows today.</p>
+          <p className="mt-2 text-lg font-semibold text-[#133632]">Nothing to make up. Rest is part of the plan.</p>
           <p className="mt-1 text-[#172B29]/70">
             Nothing is due today. Rest days are neutral — they never break your streak and never count
             against adherence. Light movement is fine if you want it.
           </p>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-[#172B29]/80">
-            <li>Take an easy 20–30 minute walk and aim for 10,000 steps across the day.</li>
-            <li>Use the spare time to prep meals for the week ahead.</li>
-            <li>Get 8 hours of sleep tonight — recovery is when the training pays off.</li>
+            <li>An easy walk, if you enjoy it. There is no step target.</li>
+            <li>Use the spare time to prep meals for the week ahead, if that helps.</li>
+            <li>Sleep enough — many adults need somewhere around 7–9 hours.</li>
           </ul>
           <div className="mt-4 flex flex-wrap gap-2">
             <Btn variant="secondary" onClick={startAdHoc}>Log an extra workout</Btn>
-            <Link href="/meals"><Btn variant="secondary">Plan meals</Btn></Link>
-            <Link href="/progress"><Btn variant="secondary">View progress</Btn></Link>
+            <BtnLink href="/meals" variant="secondary">Plan meals</BtnLink>
+            <BtnLink href="/progress" variant="secondary">View progress</BtnLink>
           </div>
-          {dayEntry.paused && <p className="mt-3 text-sm font-semibold text-amber-800">This date is inside a pause window.</p>}
+          {dayEntry.paused && <p className="mt-3 text-sm font-semibold text-amber-800">This date is inside a pause you set.</p>}
         </Card>
       )}
 
@@ -235,7 +234,7 @@ function TodayInner() {
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Btn variant="secondary" onClick={startAdHoc}>Log a light session</Btn>
-            <Link href="/exercises"><Btn variant="secondary">Mobility exercises</Btn></Link>
+            <BtnLink href="/exercises" variant="secondary">Mobility exercises</BtnLink>
           </div>
         </Card>
       )}
@@ -249,7 +248,9 @@ function TodayInner() {
           stats={[
             { label: 'Exercises', value: String(sessionDef.exercises.length) },
             { label: 'Working sets', value: String(sessionDef.exercises.reduce((n, pe) => n + pe.workingSets, 0)) },
-            { label: 'Approx', value: `${Math.round(sessionDef.exercises.length * 9)} min` },
+            plan.templateId && getTemplate(plan.templateId)
+              ? { label: 'About', value: `${getTemplate(plan.templateId)!.durationMin} min` }
+              : { label: 'Warm-up sets', value: String(sessionDef.exercises.reduce((n, pe) => n + pe.warmupSets, 0)) },
           ]}
           doneSets={daySession ? daySession.exercises.reduce((n, e) => n + e.sets.length, 0) : 0}
           totalSets={sessionDef.exercises.reduce((n, pe) => n + pe.workingSets, 0)}
@@ -259,9 +260,9 @@ function TodayInner() {
           actions={
             <>
               {daySession && daySession.status === 'in_progress' ? (
-                <Link href={`/workouts/${daySession.id}`}><Btn>Resume workout</Btn></Link>
+                <BtnLink href={`/workouts/${daySession.id}`}>Resume workout</BtnLink>
               ) : daySession?.status === 'completed' || daySession?.status === 'partial' ? (
-                <Link href={`/workouts/${daySession.id}`}><Btn variant="secondary">View session</Btn></Link>
+                <BtnLink href={`/workouts/${daySession.id}`} variant="secondary">View session</BtnLink>
               ) : (
                 <Btn
                   disabled={Boolean(openSession)}
@@ -279,6 +280,10 @@ function TodayInner() {
             </>
           }
         >
+          <p className="text-sm text-[#172B29]/70">
+            Loads are in kilograms. A template load you have not logged yet is only an example —
+            choose a load you can control for the rep range.
+          </p>
           <ul className="space-y-2">
             {sessionDef.exercises.map((pe) => {
               const ex = getExercise(pe.exerciseSlug);
@@ -326,14 +331,14 @@ function TodayInner() {
                     onClick={() => requestMove(d.date)}
                     className="min-h-[44px] rounded-full border border-[#CBDAD2] bg-white px-3 text-sm font-semibold hover:bg-[#F7FAF7]"
                   >
-                    {d.date} ({d.type === 'rest' ? 'Planned rest' : d.type})
+                    {formatDateLong(d.date)} ({d.type === 'rest' ? 'Planned rest' : d.type === 'recovery' ? 'Active recovery' : 'Unscheduled'})
                   </button>
                 ))}
               </div>
               {moveWarning && (
                 <div className="mt-3 rounded-xl bg-amber-50 p-3">
                   <p className="text-sm font-semibold text-amber-900">{moveWarning}</p>
-                  <div className="mt-2 flex gap-2">
+                  <div className="mt-2 flex flex-wrap gap-2">
                     <Btn onClick={() => confirmMove(moveTarget)}>Move anyway</Btn>
                     <Btn variant="secondary" onClick={() => { setMoveWarning(''); setMoveTarget(''); }}>Keep rest day</Btn>
                   </div>
@@ -350,14 +355,14 @@ function TodayInner() {
           <p className="mt-2 text-[#172B29]/70">Nothing is planned. You can still log an extra session or plan meals.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Btn onClick={startAdHoc}>Log an extra workout</Btn>
-            <Link href="/plans"><Btn variant="secondary">Edit schedule</Btn></Link>
+            <BtnLink href="/plans" variant="secondary">Edit schedule</BtnLink>
           </div>
         </Card>
       )}
 
       <Card>
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold">Meals {isToday ? 'today' : `on ${viewDate}`}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="min-w-0 text-lg font-bold">Meals {isToday ? 'today' : `on ${formatDateLong(viewDate)}`}</h2>
           <Link href={`/meals?date=${viewDate}`} className="text-sm font-semibold text-[#133632] underline">View plan</Link>
         </div>
         {mealsToday ? (
@@ -368,7 +373,7 @@ function TodayInner() {
               return (
                 <li key={slot} className="capitalize">
                   <strong>{slot}:</strong>{' '}
-                  {items.map((m) => m.customLabel ?? getExercise(m.recipeId ?? '')?.name ?? m.recipeId).join(', ')}
+                  {items.map((m) => m.customLabel ?? getRecipe(m.recipeId ?? '')?.name ?? 'Planned meal').join(', ')}
                 </li>
               );
             })}
@@ -383,9 +388,9 @@ function TodayInner() {
         </p>
       </Card>
 
-      <div className="mt-4 flex justify-between">
-        <Link href={`/today?date=${addDaysISO(viewDate, -1)}`}><Btn variant="secondary">← Previous day</Btn></Link>
-        <Link href={`/today?date=${addDaysISO(viewDate, 1)}`}><Btn variant="secondary">Next day →</Btn></Link>
+      <div className="mt-4 flex flex-wrap justify-between gap-2">
+        <BtnLink href={`/today?date=${addDaysISO(viewDate, -1)}`} variant="secondary">← Previous day</BtnLink>
+        <BtnLink href={`/today?date=${addDaysISO(viewDate, 1)}`} variant="secondary">Next day →</BtnLink>
       </div>
     </div>
   );

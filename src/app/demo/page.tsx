@@ -1,18 +1,20 @@
 'use client';
 
-import Link from 'next/link';
 import Image from 'next/image';
 import { useStore, activePlan } from '@/lib/store';
-import { Btn, Card, Chip, PageTitle } from '@/components/ui';
+import { BtnLink, Card, Chip, PageTitle } from '@/components/ui';
 import { SessionCard, sessionImage } from '@/components/SessionCard';
 import { ExerciseRow } from '@/components/ExerciseRow';
 import { WeekStrip } from '@/components/WeekStrip';
 import { deriveWeekSchedule, todayISO, weekStartISO } from '@/lib/domain';
 import { getExercise } from '@/data/exercises';
+import { getTemplate } from '@/data/templates';
+import { PHOTO_CREDITS } from '@/data/exercisePhotos';
 
 /**
- * Public demo: the seeded 6-day PPL example with a logged history.
- * No sign-in required. Everything shown here is the demo account's data.
+ * Sample data: a seeded 6-day PPL example with invented logs, so the real
+ * features can be tried. Nothing here is a real person's training, and the
+ * shell keeps labelling it as sample data on every app screen.
  */
 export default function DemoPage() {
   const { state, loaded } = useStore();
@@ -26,20 +28,21 @@ export default function DemoPage() {
   const todaySession = plan?.sessions.find((s) => s.label === todayEntry?.sessionLabel);
   const completed = state.sessions.filter((s) => s.status === 'completed').length;
   const partial = state.sessions.filter((s) => s.status === 'partial').length;
+  const durationMin = plan?.templateId ? getTemplate(plan.templateId)?.durationMin : undefined;
 
-  if (!loaded) return <p>Loading demo…</p>;
+  if (!loaded) return <p>Loading sample data…</p>;
 
   return (
     <div>
       <PageTitle
-        title="Public demo — 6-day Push / Pull / Legs"
-        sub="This is a real, working example with two weeks of logged history. Try it, then sign in locally or start your own setup — the demo data is separate from yours."
+        title="Sample data — 6-day Push / Pull / Legs"
+        sub="Sample data, real features: an example 6-day plan with two weeks of sample logs so you can try logging, meals and progress. Nothing here is a real person’s training, and it stays separate from your own profile."
       />
       <div className="mb-4 flex flex-wrap gap-2">
-        <Chip tone="good">Demo mode — no sign-in</Chip>
-        <Chip>{completed} completed workouts</Chip>
+        <Chip tone="good">Sample data — no account</Chip>
+        <Chip>{completed} sample completed workouts</Chip>
         <Chip>{partial} partial</Chip>
-        <Chip>{state.weightLog.length} weigh-ins</Chip>
+        <Chip>{state.weightLog.length} sample weigh-ins</Chip>
       </div>
 
       <Card className="mb-4">
@@ -53,7 +56,7 @@ export default function DemoPage() {
         ) : (
           <p className="mt-3 text-sm">
             Today: <strong>{todayEntry?.sessionLabel ?? '—'}</strong>
-            {todaySession ? ` · ${todaySession.exercises.length} exercises · approx. 60 min` : ''}
+            {todaySession ? ` · ${todaySession.exercises.length} exercises${durationMin ? ` · about ${durationMin} min` : ''}` : ''}
           </p>
         )}
       </Card>
@@ -67,18 +70,16 @@ export default function DemoPage() {
           stats={[
             { label: 'Exercises', value: String(todaySession.exercises.length) },
             { label: 'Working sets', value: String(todaySession.exercises.reduce((n, pe) => n + pe.workingSets, 0)) },
-            { label: 'Approx', value: `${Math.round(todaySession.exercises.length * 9)} min` },
+            durationMin
+              ? { label: 'About', value: `${durationMin} min` }
+              : { label: 'Warm-up sets', value: String(todaySession.exercises.reduce((n, pe) => n + pe.warmupSets, 0)) },
           ]}
           primaries={[...new Set(todaySession.exercises.flatMap((pe) => getExercise(pe.exerciseSlug)?.primaryMuscles ?? []))]}
           secondaries={[...new Set(todaySession.exercises.flatMap((pe) => getExercise(pe.exerciseSlug)?.secondaryMuscles ?? []))]}
           actions={
             <>
-              <Link href="/today">
-                <Btn>Open Today and start the workout</Btn>
-              </Link>
-              <Link href="/plans">
-                <Btn variant="secondary">See all plans</Btn>
-              </Link>
+              <BtnLink href="/today">Open Today and start the workout</BtnLink>
+              <BtnLink href="/plans" variant="secondary">See all plans</BtnLink>
             </>
           }
         >
@@ -91,31 +92,24 @@ export default function DemoPage() {
       )}
 
       <Card className="mb-4">
-        <h2 className="text-lg font-bold">What the demo includes</h2>
+        <h2 className="text-lg font-bold">What the sample data includes</h2>
         <div className="relative mt-3 h-44 overflow-hidden rounded-xl">
-          <Image src="/meal-healthy.jpg" alt="Healthy high-protein meal bowl from the demo meal week" fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
+          <Image src="/meal-healthy.jpg" alt={PHOTO_CREDITS.find((photo) => photo.localPath === '/meal-healthy.jpg')?.alt ?? ''} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
         </div>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-[#172B29]/80">
-          <li>A full PPL week with targets, plus 2 weeks of logged sets and a skipped day.</li>
-          <li>Progression demo: dumbbell bench press hit the top of its rep range twice — see the suggestion on Progress.</li>
-          <li>A starter meal week with South Asian recipes, and a weight log with 7-day averages.</li>
+          <li>A full PPL week with example targets, plus two weeks of sample logged sets and a skipped day.</li>
+          <li>The sample logs put dumbbell bench press at the top of its rep range in two sessions, so starting that workout shows the progression suggestion in the logger.</li>
+          <li>A sample meal week with South Asian recipes, and a sample weight log with 7-day averages.</li>
         </ul>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link href="/progress">
-            <Btn variant="secondary">View progress</Btn>
-          </Link>
-          <Link href="/meals">
-            <Btn variant="secondary">View meals</Btn>
-          </Link>
-          <Link href="/onboarding">
-            <Btn>Set up my own plan</Btn>
-          </Link>
+          <BtnLink href="/progress" variant="secondary">View progress</BtnLink>
+          <BtnLink href="/meals" variant="secondary">View meals</BtnLink>
+          <BtnLink href="/onboarding">Set up my own plan</BtnLink>
         </div>
       </Card>
 
       <p className="text-sm text-[#172B29]/60">
-        Demo data lives only in this browser (localStorage, key <code>wp:v1:demo</code>). Clear it any
-        time from Settings → Privacy.
+        The sample data lives only in this browser. Clear it any time from Settings → Privacy.
       </p>
     </div>
   );

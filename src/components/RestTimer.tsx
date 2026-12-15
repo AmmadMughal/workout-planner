@@ -163,20 +163,20 @@ export function RestTimer({ defaultSeconds = 90, onDone }: { defaultSeconds?: nu
         <span className="absolute text-sm font-bold tabular-nums">{mm}:{ss}</span>
       </span>
       <span className="text-sm">{paused ? 'Paused' : 'Rest — breathe, then go again.'}</span>
-      <div className="ml-auto flex gap-2">
+      <div className="flex flex-wrap gap-2 sm:ml-auto">
         {paused ? (
-          <Btn variant="secondary" onClick={resume} className="min-h-[40px] px-3 text-sm">
+          <Btn variant="secondary" onClick={resume} className="px-3 text-sm">
             Resume
           </Btn>
         ) : (
-          <Btn variant="secondary" onClick={pause} className="min-h-[40px] px-3 text-sm">
+          <Btn variant="secondary" onClick={pause} className="px-3 text-sm">
             Pause
           </Btn>
         )}
-        <Btn variant="secondary" onClick={() => extend(30)} className="min-h-[40px] px-3 text-sm">
+        <Btn variant="secondary" onClick={() => extend(30)} className="px-3 text-sm">
           +30s
         </Btn>
-        <Btn variant="ghost" onClick={dismiss} className="min-h-[40px] px-3 text-sm !text-white">
+        <Btn variant="ghost" onClick={dismiss} className="px-3 text-sm !text-white">
           Dismiss
         </Btn>
       </div>

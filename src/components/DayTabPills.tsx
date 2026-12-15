@@ -6,7 +6,7 @@ import { addDaysISO, deriveWeekSchedule, todayISO, weekStartISO } from '@/lib/do
 import { WEEKDAYS } from '@/lib/types';
 
 /**
- * Sticky day-tab pill navigation, Saturday-first like the reference plan:
+ * Sticky day-tab pill navigation, Saturday-first:
  * SAT SUN MON TUE WED THU FRI. Each pill links to that day on Today and shows
  * the session label or "Rest". The active pill is the day being viewed.
  */
@@ -29,40 +29,45 @@ export function DayTabPills({ viewDate }: { viewDate?: string }) {
   if (!plan || ordered.length === 0) return null;
 
   return (
-    <nav aria-label="Days of the week" className="sticky top-0 z-30 -mx-4 mb-4 overflow-x-auto bg-[#F7FAF7]/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 [.theme-dark_&]:bg-[#0a0a0a]/95">
-      <ul className="flex gap-1.5">
+    <nav aria-label="Days of the week" className="sticky top-0 z-30 -mx-4 mb-4 bg-[#F7FAF7]/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 [.theme-dark_&]:bg-[#0a0a0a]/95">
+      {/* 7 days + Visuals = 8 cells: 4x2 on phones, one row from sm up.
+          A grid, never a horizontal scroller. */}
+      <ul className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
         {ordered.map((d) => {
           const active = d.date === current;
           const isToday = d.date === today;
-          const short = WEEKDAYS.find((w) => w.iso === d.isoDay)?.short ?? '';
+          const wd = WEEKDAYS.find((w) => w.iso === d.isoDay);
+          const full = d.type === 'rest' ? 'Rest' : d.sessionLabel ?? d.type;
+          // "Push B — Chest / Shoulders" reads as "Push B" in a pill; the
+          // full label stays in the accessible name and on the day itself.
+          const shortLabel = full.split(' — ')[0];
           return (
-            <li key={d.date} className="shrink-0">
+            <li key={d.date} className="min-w-0">
               <Link
                 href={`/today?date=${d.date}`}
                 aria-current={active ? 'date' : undefined}
-                className={`flex min-h-[44px] min-w-[52px] flex-col items-center justify-center rounded-full border px-3 py-1 transition-all duration-150 ${
+                aria-label={`${wd?.long ?? ''} ${d.date}: ${full}${isToday ? ' (today)' : ''}`}
+                className={`flex min-h-[52px] flex-col items-center justify-center rounded-2xl border px-1 py-1.5 text-center transition-all duration-150 ${
                   active
                     ? 'border-[#133632] bg-[#133632] text-white shadow-md'
                     : 'border-[#CBDAD2] bg-white text-[#172B29] hover:border-[#133632] hover:bg-[#e6efe9]'
                 }`}
               >
                 <span className="text-[11px] font-bold uppercase tracking-wide">
-                  {short}
+                  {wd?.short}
                   {isToday ? ' ·' : ''}
                 </span>
-                <span className="max-w-[72px] truncate text-xs font-semibold">
-                  {d.type === 'rest' ? 'Rest' : d.sessionLabel ?? d.type}
-                </span>
+                <span className="max-w-full text-xs font-semibold leading-tight">{shortLabel}</span>
               </Link>
             </li>
           );
         })}
-        <li className="shrink-0">
+        <li className="min-w-0">
           <Link
             href="/visuals"
-            className="flex min-h-[44px] items-center justify-center rounded-full border border-[#CBDAD2] bg-white px-3 text-xs font-bold text-[#133632] hover:border-[#133632] hover:bg-[#e6efe9]"
+            className="flex min-h-[52px] items-center justify-center rounded-2xl border border-[#CBDAD2] bg-white px-1 py-1.5 text-center text-xs font-bold leading-tight text-[#133632] hover:border-[#133632] hover:bg-[#e6efe9]"
           >
-            All Visuals
+            Visuals
           </Link>
         </li>
       </ul>
