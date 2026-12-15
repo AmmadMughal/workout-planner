@@ -1,0 +1,1897 @@
+[
+  {
+    "slug": "dumbbell-bench-press",
+    "primary": [
+      "Chest"
+    ],
+    "secondary": [
+      "Front delts",
+      "Triceps"
+    ],
+    "front": {
+      "path": "/muscles-3d/dumbbell-bench-press-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13332,
+      "sha256": "ae91405f6a9528e7730d3861b14aa4ba94e50be304e26f741cd400cbbed91b97"
+    },
+    "back": {
+      "path": "/muscles-3d/dumbbell-bench-press-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13548,
+      "sha256": "e2197c654d592b92ffd86d3e37baebc202d8519d8d9e13f50927c4fcc825c741"
+    }
+  },
+  {
+    "slug": "barbell-bench-press",
+    "primary": [
+      "Chest"
+    ],
+    "secondary": [
+      "Front delts",
+      "Triceps"
+    ],
+    "front": {
+      "path": "/muscles-3d/barbell-bench-press-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13332,
+      "sha256": "ae91405f6a9528e7730d3861b14aa4ba94e50be304e26f741cd400cbbed91b97"
+    },
+    "back": {
+      "path": "/muscles-3d/barbell-bench-press-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13548,
+      "sha256": "e2197c654d592b92ffd86d3e37baebc202d8519d8d9e13f50927c4fcc825c741"
+    }
+  },
+  {
+    "slug": "push-up",
+    "primary": [
+      "Chest"
+    ],
+    "secondary": [
+      "Front delts",
+      "Triceps",
+      "Core"
+    ],
+    "front": {
+      "path": "/muscles-3d/push-up-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13578,
+      "sha256": "a17f1bec850d5104519622548a59d242597862ac581ae9debbe2e24c16045420"
+    },
+    "back": {
+      "path": "/muscles-3d/push-up-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13710,
+      "sha256": "4407af969be505dcec6b94d22a91df5bb2dd747cf802ecb4b96c0b9076061f3c"
+    }
+  },
+  {
+    "slug": "incline-dumbbell-press",
+    "primary": [
+      "Chest"
+    ],
+    "secondary": [
+      "Front delts",
+      "Triceps"
+    ],
+    "front": {
+      "path": "/muscles-3d/incline-dumbbell-press-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13332,
+      "sha256": "ae91405f6a9528e7730d3861b14aa4ba94e50be304e26f741cd400cbbed91b97"
+    },
+    "back": {
+      "path": "/muscles-3d/incline-dumbbell-press-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13548,
+      "sha256": "e2197c654d592b92ffd86d3e37baebc202d8519d8d9e13f50927c4fcc825c741"
+    }
+  },
+  {
+    "slug": "incline-barbell-bench-press",
+    "primary": [
+      "Chest"
+    ],
+    "secondary": [
+      "Front delts",
+      "Triceps"
+    ],
+    "front": {
+      "path": "/muscles-3d/incline-barbell-bench-press-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13332,
+      "sha256": "ae91405f6a9528e7730d3861b14aa4ba94e50be304e26f741cd400cbbed91b97"
+    },
+    "back": {
+      "path": "/muscles-3d/incline-barbell-bench-press-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13548,
+      "sha256": "e2197c654d592b92ffd86d3e37baebc202d8519d8d9e13f50927c4fcc825c741"
+    }
+  },
+  {
+    "slug": "cable-chest-fly",
+    "primary": [
+      "Chest"
+    ],
+    "secondary": [
+      "Front delts"
+    ],
+    "front": {
+      "path": "/muscles-3d/cable-chest-fly-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13332,
+      "sha256": "ae91405f6a9528e7730d3861b14aa4ba94e50be304e26f741cd400cbbed91b97"
+    },
+    "back": {
+      "path": "/muscles-3d/cable-chest-fly-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13036,
+      "sha256": "06561258740a7acda69b5732b20949e5780d29c87a375c7e36ecc7b3ae8839c6"
+    }
+  },
+  {
+    "slug": "overhead-press",
+    "primary": [
+      "Front delts"
+    ],
+    "secondary": [
+      "Side delts",
+      "Triceps",
+      "Core"
+    ],
+    "front": {
+      "path": "/muscles-3d/overhead-press-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13008,
+      "sha256": "9f418ab3351e537d3452efe0fa5695ed050dfcc5702a2eb97c37012df393145b"
+    },
+    "back": {
+      "path": "/muscles-3d/overhead-press-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13930,
+      "sha256": "af9b10dc67fc8cbb9e8d4a4e443cecc17e628c8714129bad4dedacbb984b9cd0"
+    }
+  },
+  {
+    "slug": "dumbbell-shoulder-press",
+    "primary": [
+      "Front delts"
+    ],
+    "secondary": [
+      "Side delts",
+      "Triceps"
+    ],
+    "front": {
+      "path": "/muscles-3d/dumbbell-shoulder-press-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12784,
+      "sha256": "f700efc268c6fdebaf7b752f184831ed8623e70c8b0ca15947804ad5cde9c07b"
+    },
+    "back": {
+      "path": "/muscles-3d/dumbbell-shoulder-press-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13754,
+      "sha256": "916dcd8055254edd308793620d64e34878d1e668d1f95a3836c8f281f0808e4c"
+    }
+  },
+  {
+    "slug": "arnold-press",
+    "primary": [
+      "Front delts"
+    ],
+    "secondary": [
+      "Side delts",
+      "Triceps"
+    ],
+    "front": {
+      "path": "/muscles-3d/arnold-press-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12784,
+      "sha256": "f700efc268c6fdebaf7b752f184831ed8623e70c8b0ca15947804ad5cde9c07b"
+    },
+    "back": {
+      "path": "/muscles-3d/arnold-press-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13754,
+      "sha256": "916dcd8055254edd308793620d64e34878d1e668d1f95a3836c8f281f0808e4c"
+    }
+  },
+  {
+    "slug": "lateral-raise",
+    "primary": [
+      "Side delts"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/lateral-raise-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12648,
+      "sha256": "7cfdb4b3360d62a244065f0a3a9378e9b9c38b2587ba9e2f8598bdcb81613d4d"
+    },
+    "back": {
+      "path": "/muscles-3d/lateral-raise-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13500,
+      "sha256": "f9040a421797cc437680687ee9a8bf0eca697b871be86e329662f20825166b11"
+    }
+  },
+  {
+    "slug": "cable-lateral-raise",
+    "primary": [
+      "Side delts"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/cable-lateral-raise-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12648,
+      "sha256": "7cfdb4b3360d62a244065f0a3a9378e9b9c38b2587ba9e2f8598bdcb81613d4d"
+    },
+    "back": {
+      "path": "/muscles-3d/cable-lateral-raise-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13500,
+      "sha256": "f9040a421797cc437680687ee9a8bf0eca697b871be86e329662f20825166b11"
+    }
+  },
+  {
+    "slug": "dip",
+    "primary": [
+      "Chest",
+      "Triceps"
+    ],
+    "secondary": [
+      "Front delts"
+    ],
+    "front": {
+      "path": "/muscles-3d/dip-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13332,
+      "sha256": "ae91405f6a9528e7730d3861b14aa4ba94e50be304e26f741cd400cbbed91b97"
+    },
+    "back": {
+      "path": "/muscles-3d/dip-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13876,
+      "sha256": "57519a05d5ab325b66c370ac0844a5cc4c8e002e380192bcc6480a848d6748a0"
+    }
+  },
+  {
+    "slug": "rear-delt-fly",
+    "primary": [
+      "Rear delts"
+    ],
+    "secondary": [
+      "Upper back",
+      "Mid back"
+    ],
+    "front": {
+      "path": "/muscles-3d/rear-delt-fly-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13016,
+      "sha256": "15775ac8a04dc6cc346dc4f0cdaeaac0dd42d599fcfd111b626316c2e9039764"
+    },
+    "back": {
+      "path": "/muscles-3d/rear-delt-fly-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14442,
+      "sha256": "c54aa4673eadabf837f6c465664464f3d8dd418820276f69965e97e0c892988d"
+    }
+  },
+  {
+    "slug": "face-pull",
+    "primary": [
+      "Rear delts"
+    ],
+    "secondary": [
+      "Upper back",
+      "Mid back"
+    ],
+    "front": {
+      "path": "/muscles-3d/face-pull-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13016,
+      "sha256": "15775ac8a04dc6cc346dc4f0cdaeaac0dd42d599fcfd111b626316c2e9039764"
+    },
+    "back": {
+      "path": "/muscles-3d/face-pull-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14442,
+      "sha256": "c54aa4673eadabf837f6c465664464f3d8dd418820276f69965e97e0c892988d"
+    }
+  },
+  {
+    "slug": "band-pull-apart",
+    "primary": [
+      "Rear delts"
+    ],
+    "secondary": [
+      "Upper back",
+      "Mid back"
+    ],
+    "front": {
+      "path": "/muscles-3d/band-pull-apart-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13016,
+      "sha256": "15775ac8a04dc6cc346dc4f0cdaeaac0dd42d599fcfd111b626316c2e9039764"
+    },
+    "back": {
+      "path": "/muscles-3d/band-pull-apart-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14442,
+      "sha256": "c54aa4673eadabf837f6c465664464f3d8dd418820276f69965e97e0c892988d"
+    }
+  },
+  {
+    "slug": "lat-pulldown",
+    "primary": [
+      "Lats"
+    ],
+    "secondary": [
+      "Biceps",
+      "Upper back"
+    ],
+    "front": {
+      "path": "/muscles-3d/lat-pulldown-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13856,
+      "sha256": "3130202266f8ace06c4ff1c7790c07b6ec7f1c1be5adf952026424ee7fed2bbb"
+    },
+    "back": {
+      "path": "/muscles-3d/lat-pulldown-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14692,
+      "sha256": "77e748d7483f405cfd43d6d9b823bd9c362c5728580e15fbf6887dabb386f2ef"
+    }
+  },
+  {
+    "slug": "pull-up",
+    "primary": [
+      "Lats"
+    ],
+    "secondary": [
+      "Biceps",
+      "Upper back",
+      "Forearms"
+    ],
+    "front": {
+      "path": "/muscles-3d/pull-up-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13968,
+      "sha256": "bc6e3fb5ef966fb19ee113e7c8d1d03ca6923ccefc23e3ee80e743e292c58a22"
+    },
+    "back": {
+      "path": "/muscles-3d/pull-up-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 15076,
+      "sha256": "2878d1041aba115bd0d64d4dc70130d32d929e132fead62d2352896c61c1cb52"
+    }
+  },
+  {
+    "slug": "chin-up",
+    "primary": [
+      "Lats",
+      "Biceps"
+    ],
+    "secondary": [
+      "Upper back",
+      "Forearms"
+    ],
+    "front": {
+      "path": "/muscles-3d/chin-up-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14290,
+      "sha256": "cef4d01fec348162a259b504f445c04e71aada3881aba9264a625b7b5a16869e"
+    },
+    "back": {
+      "path": "/muscles-3d/chin-up-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 15076,
+      "sha256": "2878d1041aba115bd0d64d4dc70130d32d929e132fead62d2352896c61c1cb52"
+    }
+  },
+  {
+    "slug": "straight-arm-pulldown",
+    "primary": [
+      "Lats"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/straight-arm-pulldown-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12600,
+      "sha256": "4de467a5f70fe4dac0023559a38f06cf54da124c59aeeb18dfffe2d6ced435a3"
+    },
+    "back": {
+      "path": "/muscles-3d/straight-arm-pulldown-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14220,
+      "sha256": "28ac783e6597f436a1fdfed24e5f5f911f0473f5bf5024072d9ce09a2a4baf16"
+    }
+  },
+  {
+    "slug": "dead-hang",
+    "primary": [
+      "Forearms"
+    ],
+    "secondary": [
+      "Lats",
+      "Upper back"
+    ],
+    "front": {
+      "path": "/muscles-3d/dead-hang-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13794,
+      "sha256": "29a7dd0c6d694fc1ffd6eb2bdfc15580d7b105645598ab53692a2f5673dbff66"
+    },
+    "back": {
+      "path": "/muscles-3d/dead-hang-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14888,
+      "sha256": "e3f16fefc991951d8d5f6654e5fd66ad4aacd7b69d1f6d1dc1571b70658207e5"
+    }
+  },
+  {
+    "slug": "barbell-row",
+    "primary": [
+      "Upper back"
+    ],
+    "secondary": [
+      "Mid back",
+      "Lats",
+      "Biceps"
+    ],
+    "front": {
+      "path": "/muscles-3d/barbell-row-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13490,
+      "sha256": "05bdd012663e368a7891f243c689e3249e37aaaaab50d8d83e96e6e0051fb901"
+    },
+    "back": {
+      "path": "/muscles-3d/barbell-row-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14434,
+      "sha256": "16e5daf53938fb07f1add15bd644876d484a862ec4c6c4404903b3c48d0e0eb8"
+    }
+  },
+  {
+    "slug": "dumbbell-row",
+    "primary": [
+      "Lats",
+      "Mid back"
+    ],
+    "secondary": [
+      "Upper back",
+      "Biceps"
+    ],
+    "front": {
+      "path": "/muscles-3d/dumbbell-row-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13856,
+      "sha256": "3130202266f8ace06c4ff1c7790c07b6ec7f1c1be5adf952026424ee7fed2bbb"
+    },
+    "back": {
+      "path": "/muscles-3d/dumbbell-row-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14622,
+      "sha256": "178268bcb620a0c9233259327ea0623ee0db1f2474509896e63c1f303c1693b8"
+    }
+  },
+  {
+    "slug": "seated-cable-row",
+    "primary": [
+      "Mid back"
+    ],
+    "secondary": [
+      "Lats",
+      "Biceps",
+      "Upper back"
+    ],
+    "front": {
+      "path": "/muscles-3d/seated-cable-row-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13732,
+      "sha256": "ccd1822bb27109d1e6753d332de3e233921198a495d0440ed07c83c9e09dc51a"
+    },
+    "back": {
+      "path": "/muscles-3d/seated-cable-row-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14386,
+      "sha256": "eb08d0275a799ec80bcba3ae545d8858f3fd8f37c0e393355f2e7522d64f12ca"
+    }
+  },
+  {
+    "slug": "t-bar-row",
+    "primary": [
+      "Upper back"
+    ],
+    "secondary": [
+      "Mid back",
+      "Lats",
+      "Biceps"
+    ],
+    "front": {
+      "path": "/muscles-3d/t-bar-row-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13490,
+      "sha256": "05bdd012663e368a7891f243c689e3249e37aaaaab50d8d83e96e6e0051fb901"
+    },
+    "back": {
+      "path": "/muscles-3d/t-bar-row-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14434,
+      "sha256": "16e5daf53938fb07f1add15bd644876d484a862ec4c6c4404903b3c48d0e0eb8"
+    }
+  },
+  {
+    "slug": "inverted-row",
+    "primary": [
+      "Upper back"
+    ],
+    "secondary": [
+      "Mid back",
+      "Biceps",
+      "Core"
+    ],
+    "front": {
+      "path": "/muscles-3d/inverted-row-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13582,
+      "sha256": "97dcffda4081d1548b56e283538f4e6573acebc104723b386a6f6f60e4ad5b2d"
+    },
+    "back": {
+      "path": "/muscles-3d/inverted-row-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14468,
+      "sha256": "e6959955fa1a59502c8e51437cad8272ebe7a4df811c720108d2a2ab731df133"
+    }
+  },
+  {
+    "slug": "barbell-squat",
+    "primary": [
+      "Quads",
+      "Glutes"
+    ],
+    "secondary": [
+      "Hamstrings",
+      "Core",
+      "Lower back"
+    ],
+    "front": {
+      "path": "/muscles-3d/barbell-squat-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13550,
+      "sha256": "43de9a42bce77306aa27ac137b05b391dd9533cf8d172c6c56cfe4614b9bdf29"
+    },
+    "back": {
+      "path": "/muscles-3d/barbell-squat-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14586,
+      "sha256": "08cd55202cb8d58d41a865ff339c61618ada6cb68feb9a3eba0a7c5dd41d2114"
+    }
+  },
+  {
+    "slug": "goblet-squat",
+    "primary": [
+      "Quads",
+      "Glutes"
+    ],
+    "secondary": [
+      "Core",
+      "Hamstrings"
+    ],
+    "front": {
+      "path": "/muscles-3d/goblet-squat-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13550,
+      "sha256": "43de9a42bce77306aa27ac137b05b391dd9533cf8d172c6c56cfe4614b9bdf29"
+    },
+    "back": {
+      "path": "/muscles-3d/goblet-squat-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14462,
+      "sha256": "7faf26678421dc15115ddac5cd3fab3651e4f0899264845663ffe4534e970f0e"
+    }
+  },
+  {
+    "slug": "front-squat",
+    "primary": [
+      "Quads"
+    ],
+    "secondary": [
+      "Glutes",
+      "Core",
+      "Upper back"
+    ],
+    "front": {
+      "path": "/muscles-3d/front-squat-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14080,
+      "sha256": "215efb81774f69e3df1312ff0f67690731720004f230a21f481a0625cd2d975c"
+    },
+    "back": {
+      "path": "/muscles-3d/front-squat-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14732,
+      "sha256": "65b9cbfb3b0f70b9bdb20f4c327586663aaf675fbfd8a114906d3e87c994d895"
+    }
+  },
+  {
+    "slug": "hack-squat",
+    "primary": [
+      "Quads"
+    ],
+    "secondary": [
+      "Glutes",
+      "Hamstrings"
+    ],
+    "front": {
+      "path": "/muscles-3d/hack-squat-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13312,
+      "sha256": "5adf7a1d5cde0c8ca0353ff4ba733d701db1019c54ec606539061e4ecc035a39"
+    },
+    "back": {
+      "path": "/muscles-3d/hack-squat-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14038,
+      "sha256": "821baaf07e0fbbe263b9b91fbebdf5fdd9c891a8c6934fe7ee0b3c7107e5db0f"
+    }
+  },
+  {
+    "slug": "leg-press",
+    "primary": [
+      "Quads",
+      "Glutes"
+    ],
+    "secondary": [
+      "Hamstrings"
+    ],
+    "front": {
+      "path": "/muscles-3d/leg-press-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13312,
+      "sha256": "5adf7a1d5cde0c8ca0353ff4ba733d701db1019c54ec606539061e4ecc035a39"
+    },
+    "back": {
+      "path": "/muscles-3d/leg-press-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14418,
+      "sha256": "24455eaad942da2401c53760f01a54b5f6e7d1d5a10cc8ab1331dbe57a37d978"
+    }
+  },
+  {
+    "slug": "leg-extension",
+    "primary": [
+      "Quads"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/leg-extension-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13304,
+      "sha256": "c6357a9a9140b72e80b4bfec660798a98494cafdbb57da5eab69001877d941fd"
+    },
+    "back": {
+      "path": "/muscles-3d/leg-extension-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13130,
+      "sha256": "27407a2867640fafc09b2560e77894d53cfef64fa8181caa6a6990b0184e8f61"
+    }
+  },
+  {
+    "slug": "sumo-squat",
+    "primary": [
+      "Quads",
+      "Glutes"
+    ],
+    "secondary": [
+      "Hip adductors",
+      "Hamstrings"
+    ],
+    "front": {
+      "path": "/muscles-3d/sumo-squat-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13348,
+      "sha256": "59a7ab5d324ab5455255a046423be6173b5898548595e60f3ffb6ec335ccdca3"
+    },
+    "back": {
+      "path": "/muscles-3d/sumo-squat-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14320,
+      "sha256": "f2c066ae86bd3fdb65262973a56ae95fb8c8d4ca8d3be9ba123a13b944e39b6a"
+    }
+  },
+  {
+    "slug": "hip-adduction-machine",
+    "primary": [
+      "Hip adductors"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/hip-adduction-machine-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12748,
+      "sha256": "90e6fea050bbcfa938ccdbccbebcd9064598de985ea08a0c0430fcb325d7e952"
+    },
+    "back": {
+      "path": "/muscles-3d/hip-adduction-machine-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13128,
+      "sha256": "3c5c9dfa62edd8059f1dc4acdc72b8df36ae80d42cbde2a3996f44717a5c5dc6"
+    }
+  },
+  {
+    "slug": "seated-calf-raise",
+    "primary": [
+      "Calves"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/seated-calf-raise-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12552,
+      "sha256": "c48c170715923402bdc70c340032478addced91aa669918c4dc4ace91d56fe36"
+    },
+    "back": {
+      "path": "/muscles-3d/seated-calf-raise-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13326,
+      "sha256": "f4a3b7d42c76b8a90c5bb95b1dd0bf70f5ad5a0087b6efbd8a8739b7912d019f"
+    }
+  },
+  {
+    "slug": "calf-raise",
+    "primary": [
+      "Calves"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/calf-raise-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12552,
+      "sha256": "c48c170715923402bdc70c340032478addced91aa669918c4dc4ace91d56fe36"
+    },
+    "back": {
+      "path": "/muscles-3d/calf-raise-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13326,
+      "sha256": "f4a3b7d42c76b8a90c5bb95b1dd0bf70f5ad5a0087b6efbd8a8739b7912d019f"
+    }
+  },
+  {
+    "slug": "romanian-deadlift",
+    "primary": [
+      "Hamstrings",
+      "Glutes"
+    ],
+    "secondary": [
+      "Lower back",
+      "Forearms"
+    ],
+    "front": {
+      "path": "/muscles-3d/romanian-deadlift-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12918,
+      "sha256": "ccc23ff38fb3a8ae1f5b20daa9398c6f32e9dce2e47d9240a4999de6919d7dcf"
+    },
+    "back": {
+      "path": "/muscles-3d/romanian-deadlift-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14994,
+      "sha256": "0a6d3c22bfdb8d4e8f32ff6690ee12aa920df03ca17f62eb97bac778846dfb45"
+    }
+  },
+  {
+    "slug": "deadlift",
+    "primary": [
+      "Glutes",
+      "Hamstrings"
+    ],
+    "secondary": [
+      "Quads",
+      "Lower back",
+      "Upper back",
+      "Forearms"
+    ],
+    "front": {
+      "path": "/muscles-3d/deadlift-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13984,
+      "sha256": "382f52e955d36752e21467bc8ce9b59b34402cc38a9fd94573350991fc2cdeb9"
+    },
+    "back": {
+      "path": "/muscles-3d/deadlift-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 15626,
+      "sha256": "2f73f42747f4bd597693ed2307dce8d8910bb3a0da4f456ec46cf0307130d8d8"
+    }
+  },
+  {
+    "slug": "hip-thrust",
+    "primary": [
+      "Glutes"
+    ],
+    "secondary": [
+      "Hamstrings",
+      "Quads",
+      "Core"
+    ],
+    "front": {
+      "path": "/muscles-3d/hip-thrust-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12918,
+      "sha256": "742dae92561b164e42cd9871bc576e21a04cb0558ceaa69b0e128eb7e43251a4"
+    },
+    "back": {
+      "path": "/muscles-3d/hip-thrust-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14436,
+      "sha256": "388c1d8958bcfda3772fe47ad275afc34867e1b17a593910f0743968fa2125af"
+    }
+  },
+  {
+    "slug": "kettlebell-swing",
+    "primary": [
+      "Glutes",
+      "Hamstrings"
+    ],
+    "secondary": [
+      "Lower back",
+      "Core",
+      "Forearms"
+    ],
+    "front": {
+      "path": "/muscles-3d/kettlebell-swing-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12850,
+      "sha256": "f9f20fb91e535e2437c12f4593e74eaca67060847ca00df41c4c505dd5cd6bf3"
+    },
+    "back": {
+      "path": "/muscles-3d/kettlebell-swing-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 15074,
+      "sha256": "91578c47e23680bafa2746b0237663d12ab2896050afbaf3e42c683b7e441253"
+    }
+  },
+  {
+    "slug": "glute-bridge",
+    "primary": [
+      "Glutes"
+    ],
+    "secondary": [
+      "Hamstrings",
+      "Core"
+    ],
+    "front": {
+      "path": "/muscles-3d/glute-bridge-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12514,
+      "sha256": "77dcf8d3605e0fd3270072f6292c7aa4c50f76e0e105caf4877f282391f02b73"
+    },
+    "back": {
+      "path": "/muscles-3d/glute-bridge-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14390,
+      "sha256": "0dae57d78802e00c56d55c45ab4d21745b8a3222db80375aa5cf086941a259b7"
+    }
+  },
+  {
+    "slug": "good-morning",
+    "primary": [
+      "Hamstrings",
+      "Glutes"
+    ],
+    "secondary": [
+      "Lower back"
+    ],
+    "front": {
+      "path": "/muscles-3d/good-morning-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12398,
+      "sha256": "d2c906de094289c03dc2faa159383a60bcf880bdb2c86753272adfce307d844b"
+    },
+    "back": {
+      "path": "/muscles-3d/good-morning-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14570,
+      "sha256": "4e5d63d618f0d90830caff91b86881c093d4073aee13a8edbf91c9fda5ebc3de"
+    }
+  },
+  {
+    "slug": "single-leg-romanian-deadlift",
+    "primary": [
+      "Hamstrings",
+      "Glutes"
+    ],
+    "secondary": [
+      "Lower back",
+      "Core"
+    ],
+    "front": {
+      "path": "/muscles-3d/single-leg-romanian-deadlift-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12568,
+      "sha256": "a786ca6b8f142dd747da6750ad9d5ad5480e9fbcd521bb177e01f40191069917"
+    },
+    "back": {
+      "path": "/muscles-3d/single-leg-romanian-deadlift-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14664,
+      "sha256": "6d02ee20b49ff14515bdde36c8c66b0ef4128fdb2bd434185a56f415615a6253"
+    }
+  },
+  {
+    "slug": "leg-curl",
+    "primary": [
+      "Hamstrings"
+    ],
+    "secondary": [
+      "Calves"
+    ],
+    "front": {
+      "path": "/muscles-3d/leg-curl-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12580,
+      "sha256": "275e9b75b890a0ec727e20f1bd601a4f9721ad2c3cb993f2851d84ce952574b8"
+    },
+    "back": {
+      "path": "/muscles-3d/leg-curl-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14176,
+      "sha256": "1aabde1f21d2c274ece0af62237ecf9695d7d73816bd2ecca7fd066728bedff3"
+    }
+  },
+  {
+    "slug": "walking-lunge",
+    "primary": [
+      "Quads",
+      "Glutes"
+    ],
+    "secondary": [
+      "Hamstrings",
+      "Core"
+    ],
+    "front": {
+      "path": "/muscles-3d/walking-lunge-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13550,
+      "sha256": "43de9a42bce77306aa27ac137b05b391dd9533cf8d172c6c56cfe4614b9bdf29"
+    },
+    "back": {
+      "path": "/muscles-3d/walking-lunge-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14462,
+      "sha256": "7faf26678421dc15115ddac5cd3fab3651e4f0899264845663ffe4534e970f0e"
+    }
+  },
+  {
+    "slug": "bulgarian-split-squat",
+    "primary": [
+      "Quads",
+      "Glutes"
+    ],
+    "secondary": [
+      "Hamstrings",
+      "Core"
+    ],
+    "front": {
+      "path": "/muscles-3d/bulgarian-split-squat-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13550,
+      "sha256": "43de9a42bce77306aa27ac137b05b391dd9533cf8d172c6c56cfe4614b9bdf29"
+    },
+    "back": {
+      "path": "/muscles-3d/bulgarian-split-squat-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14462,
+      "sha256": "7faf26678421dc15115ddac5cd3fab3651e4f0899264845663ffe4534e970f0e"
+    }
+  },
+  {
+    "slug": "step-up",
+    "primary": [
+      "Glutes",
+      "Quads"
+    ],
+    "secondary": [
+      "Hamstrings",
+      "Core"
+    ],
+    "front": {
+      "path": "/muscles-3d/step-up-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13550,
+      "sha256": "43de9a42bce77306aa27ac137b05b391dd9533cf8d172c6c56cfe4614b9bdf29"
+    },
+    "back": {
+      "path": "/muscles-3d/step-up-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14462,
+      "sha256": "7faf26678421dc15115ddac5cd3fab3651e4f0899264845663ffe4534e970f0e"
+    }
+  },
+  {
+    "slug": "farmer-carry",
+    "primary": [
+      "Forearms"
+    ],
+    "secondary": [
+      "Glutes",
+      "Quads",
+      "Core",
+      "Upper back"
+    ],
+    "front": {
+      "path": "/muscles-3d/farmer-carry-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14390,
+      "sha256": "43eac5ea0ece52441f2df927eb26c357ec0b5d66d02e2d48d825b4bcbd737c68"
+    },
+    "back": {
+      "path": "/muscles-3d/farmer-carry-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 15308,
+      "sha256": "4aa284de1bac61c14a9badbaf6d249168a435df998d2a58a8a51ea889dd22fba"
+    }
+  },
+  {
+    "slug": "plank",
+    "primary": [
+      "Core"
+    ],
+    "secondary": [
+      "Abs",
+      "Glutes"
+    ],
+    "front": {
+      "path": "/muscles-3d/plank-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13202,
+      "sha256": "8acad0acbe73ef84598774c0dab3adc658e0eb08781c749cfd7eae0b40e6569f"
+    },
+    "back": {
+      "path": "/muscles-3d/plank-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14014,
+      "sha256": "70c8ec1f96bfcbcc38467ad41dd2daaf798c19c97556235e9130f542d6299d20"
+    }
+  },
+  {
+    "slug": "dead-bug",
+    "primary": [
+      "Core"
+    ],
+    "secondary": [
+      "Abs"
+    ],
+    "front": {
+      "path": "/muscles-3d/dead-bug-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13202,
+      "sha256": "8acad0acbe73ef84598774c0dab3adc658e0eb08781c749cfd7eae0b40e6569f"
+    },
+    "back": {
+      "path": "/muscles-3d/dead-bug-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13220,
+      "sha256": "ccc6d4e30dd3faed5e4b21d636518bf94b882cf13442cad787ed44553aebfb0b"
+    }
+  },
+  {
+    "slug": "cable-crunch",
+    "primary": [
+      "Abs"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/cable-crunch-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13042,
+      "sha256": "85778629f2437f34270bfe29e670362628e14886dca9171af34cff780cae36d5"
+    },
+    "back": {
+      "path": "/muscles-3d/cable-crunch-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12770,
+      "sha256": "43f10c347c3c5a0243c19e6e6e9499081a0055280981d5962de846c683d1bd5e"
+    }
+  },
+  {
+    "slug": "hanging-leg-raise",
+    "primary": [
+      "Abs"
+    ],
+    "secondary": [
+      "Core",
+      "Forearms"
+    ],
+    "front": {
+      "path": "/muscles-3d/hanging-leg-raise-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13570,
+      "sha256": "e56a415d284e0cc4fbc0e87cdcb6862e98bb29e82e52e13c352d4bdb28c38991"
+    },
+    "back": {
+      "path": "/muscles-3d/hanging-leg-raise-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13456,
+      "sha256": "129be303350e26074e50f645f9cd1d158ef9698e2dc3d0e83c67515035b3afc3"
+    }
+  },
+  {
+    "slug": "side-plank",
+    "primary": [
+      "Core"
+    ],
+    "secondary": [
+      "Abs",
+      "Glutes",
+      "Hip abductors"
+    ],
+    "front": {
+      "path": "/muscles-3d/side-plank-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12994,
+      "sha256": "3560d1c4b4d490993d6de9c0f2bc9da9efaf78c1d9432b0e6225e5951b7cd363"
+    },
+    "back": {
+      "path": "/muscles-3d/side-plank-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13832,
+      "sha256": "557c420155aa89f1cd05c48f4fc9f80119c312e0789304fc857a58e7ff573f6d"
+    }
+  },
+  {
+    "slug": "bird-dog",
+    "primary": [
+      "Core"
+    ],
+    "secondary": [
+      "Glutes",
+      "Lower back"
+    ],
+    "front": {
+      "path": "/muscles-3d/bird-dog-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13040,
+      "sha256": "3991fbb51c20fa99ac8db107891adb062c1496c267bb97fc7d270a4970d5a43c"
+    },
+    "back": {
+      "path": "/muscles-3d/bird-dog-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14122,
+      "sha256": "7ef1196c7b8a780f8294eca5e98ef9474ca90a7ded8d17fd300266cb05ca633e"
+    }
+  },
+  {
+    "slug": "biceps-curl",
+    "primary": [
+      "Biceps"
+    ],
+    "secondary": [
+      "Forearms"
+    ],
+    "front": {
+      "path": "/muscles-3d/biceps-curl-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13580,
+      "sha256": "0aeacbfbc2991faaeb66c2c3586aa4f0ae8f8d91c147de3bd6922992d5e471ad"
+    },
+    "back": {
+      "path": "/muscles-3d/biceps-curl-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13474,
+      "sha256": "adf1fc60a93a1cd45b0aa590701548a1d3aa32acdb505786024c0a26bfcf2cfc"
+    }
+  },
+  {
+    "slug": "hammer-curl",
+    "primary": [
+      "Biceps",
+      "Forearms"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/hammer-curl-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13700,
+      "sha256": "c487fbff9f7742d8c115d8f5577db85a70052fefb6352f5f7af02082fd3a7a40"
+    },
+    "back": {
+      "path": "/muscles-3d/hammer-curl-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13766,
+      "sha256": "75ec0b4e9eccddee496f2e1a17c118151b3c998ea8fb07248974f12e209d70f5"
+    }
+  },
+  {
+    "slug": "triceps-pushdown",
+    "primary": [
+      "Triceps"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/triceps-pushdown-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12282,
+      "sha256": "881bc65e2fc5947cef5dc46f6ab22c02e7ddd39ed7746c42836f3d608714ef30"
+    },
+    "back": {
+      "path": "/muscles-3d/triceps-pushdown-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13866,
+      "sha256": "750dc7353629db39a535b6e5d62217b006a8a5ae72ef1d7c81f640670e28d751"
+    }
+  },
+  {
+    "slug": "overhead-triceps-extension",
+    "primary": [
+      "Triceps"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/overhead-triceps-extension-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12282,
+      "sha256": "881bc65e2fc5947cef5dc46f6ab22c02e7ddd39ed7746c42836f3d608714ef30"
+    },
+    "back": {
+      "path": "/muscles-3d/overhead-triceps-extension-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13866,
+      "sha256": "750dc7353629db39a535b6e5d62217b006a8a5ae72ef1d7c81f640670e28d751"
+    }
+  },
+  {
+    "slug": "russian-twist",
+    "primary": [
+      "Abs",
+      "Core"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/russian-twist-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12838,
+      "sha256": "65fb8d648b2decd4c1846498d6ad1869da4281f1b49ac6366f910196dd0aa35e"
+    },
+    "back": {
+      "path": "/muscles-3d/russian-twist-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13220,
+      "sha256": "ccc6d4e30dd3faed5e4b21d636518bf94b882cf13442cad787ed44553aebfb0b"
+    }
+  },
+  {
+    "slug": "pallof-press",
+    "primary": [
+      "Core"
+    ],
+    "secondary": [
+      "Abs"
+    ],
+    "front": {
+      "path": "/muscles-3d/pallof-press-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13202,
+      "sha256": "8acad0acbe73ef84598774c0dab3adc658e0eb08781c749cfd7eae0b40e6569f"
+    },
+    "back": {
+      "path": "/muscles-3d/pallof-press-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13220,
+      "sha256": "ccc6d4e30dd3faed5e4b21d636518bf94b882cf13442cad787ed44553aebfb0b"
+    }
+  },
+  {
+    "slug": "cable-woodchop",
+    "primary": [
+      "Core",
+      "Abs"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/cable-woodchop-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12838,
+      "sha256": "65fb8d648b2decd4c1846498d6ad1869da4281f1b49ac6366f910196dd0aa35e"
+    },
+    "back": {
+      "path": "/muscles-3d/cable-woodchop-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13220,
+      "sha256": "ccc6d4e30dd3faed5e4b21d636518bf94b882cf13442cad787ed44553aebfb0b"
+    }
+  },
+  {
+    "slug": "treadmill-walk",
+    "primary": [
+      "Quads",
+      "Glutes",
+      "Calves"
+    ],
+    "secondary": [
+      "Hamstrings"
+    ],
+    "front": {
+      "path": "/muscles-3d/treadmill-walk-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13484,
+      "sha256": "cdfae00dde866b241f414b73b487361d2d7fba70c7085954fe46057139625ed5"
+    },
+    "back": {
+      "path": "/muscles-3d/treadmill-walk-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 15060,
+      "sha256": "f20153531bca8d1525b5c8e004448fbf785e6bf59ed30aa84b35d318ef034956"
+    }
+  },
+  {
+    "slug": "stationary-cycle",
+    "primary": [
+      "Quads",
+      "Hamstrings",
+      "Calves"
+    ],
+    "secondary": [
+      "Glutes"
+    ],
+    "front": {
+      "path": "/muscles-3d/stationary-cycle-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13494,
+      "sha256": "43596bbb2e616c072bb3c9e486e89e76f5721662757cd85a959b24413b4dbdba"
+    },
+    "back": {
+      "path": "/muscles-3d/stationary-cycle-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14912,
+      "sha256": "503e91b0e92fccfb4a81f96091fd3e82ecdbd1d5caf1d02d264233c95a498bfd"
+    }
+  },
+  {
+    "slug": "jumping-jack",
+    "primary": [
+      "Quads",
+      "Calves"
+    ],
+    "secondary": [
+      "Side delts"
+    ],
+    "front": {
+      "path": "/muscles-3d/jumping-jack-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13872,
+      "sha256": "3ba2b802a61666764f70dd08923e2af07851836b54a0a784752a8d82f0874699"
+    },
+    "back": {
+      "path": "/muscles-3d/jumping-jack-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14232,
+      "sha256": "429a491f3a6b6ede04df79b726152f986cb4d5d612664b2c9e680a497c9d7ba0"
+    }
+  },
+  {
+    "slug": "cat-cow",
+    "primary": [
+      "Lower back"
+    ],
+    "secondary": [
+      "Core"
+    ],
+    "front": {
+      "path": "/muscles-3d/cat-cow-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12460,
+      "sha256": "9eacd0e2f9bf80865e1c8969e9174880b800c7210533f415b9faeb9851a7906a"
+    },
+    "back": {
+      "path": "/muscles-3d/cat-cow-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13392,
+      "sha256": "085393c508de0eafeab8020572911d118152b14bafd5494b601895edaf435c60"
+    }
+  },
+  {
+    "slug": "world-greatest-stretch",
+    "primary": [
+      "Quads"
+    ],
+    "secondary": [
+      "Hamstrings",
+      "Glutes",
+      "Core"
+    ],
+    "front": {
+      "path": "/muscles-3d/world-greatest-stretch-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13550,
+      "sha256": "43de9a42bce77306aa27ac137b05b391dd9533cf8d172c6c56cfe4614b9bdf29"
+    },
+    "back": {
+      "path": "/muscles-3d/world-greatest-stretch-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14046,
+      "sha256": "7db38e9afa30edae77dafcda0bb3a2d8420dc2b0004ac57946de5eb6c0d7d35d"
+    }
+  },
+  {
+    "slug": "side-lying-leg-raise",
+    "primary": [
+      "Hip abductors"
+    ],
+    "secondary": [
+      "Glutes",
+      "Core"
+    ],
+    "front": {
+      "path": "/muscles-3d/side-lying-leg-raise-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12880,
+      "sha256": "466ea949f170244a5ee6751075e2bd7bfd1b800ef72be4c66ef8e2833f97aae1"
+    },
+    "back": {
+      "path": "/muscles-3d/side-lying-leg-raise-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14074,
+      "sha256": "6705b1238f6fdfbd9d8804e6923d78ef2d28f1ac41e850df6e1c888689dc421b"
+    }
+  },
+  {
+    "slug": "clamshell",
+    "primary": [
+      "Hip abductors"
+    ],
+    "secondary": [
+      "Glutes"
+    ],
+    "front": {
+      "path": "/muscles-3d/clamshell-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13036,
+      "sha256": "ad9b8a8a8f74515b0d3701318b7aa8db282ed10e6b09105d2d00add25082c956"
+    },
+    "back": {
+      "path": "/muscles-3d/clamshell-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13998,
+      "sha256": "8f99bf6e2949db78f41e448831ef88dcb26075a92141edf6a8202dde64b459e6"
+    }
+  },
+  {
+    "slug": "arm-circle",
+    "primary": [
+      "Front delts",
+      "Side delts"
+    ],
+    "secondary": [
+      "Rear delts"
+    ],
+    "front": {
+      "path": "/muscles-3d/arm-circle-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13214,
+      "sha256": "e0d1b957f0e7d2f1598af78d1f22a99b42f22a8f4e52a96aba44140e4071ff44"
+    },
+    "back": {
+      "path": "/muscles-3d/arm-circle-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13672,
+      "sha256": "f1c733a0c41d2a46ac0184e4b883ca057b1a3c81d0c7051bc77b3b2d83c6b7cb"
+    }
+  },
+  {
+    "slug": "childs-pose",
+    "primary": [
+      "Lower back"
+    ],
+    "secondary": [
+      "Glutes",
+      "Lats"
+    ],
+    "front": {
+      "path": "/muscles-3d/childs-pose-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12426,
+      "sha256": "ad8079fa85f5cf879d91932c30cc443de083a07d25052e0e977033761f7e709d"
+    },
+    "back": {
+      "path": "/muscles-3d/childs-pose-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14726,
+      "sha256": "9ed2670180d688e13ff72a85aacb42f4f3925be8b12d2f19d4a2e2df5982d2ac"
+    }
+  },
+  {
+    "slug": "standing-quad-stretch",
+    "primary": [
+      "Quads"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/standing-quad-stretch-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13304,
+      "sha256": "c6357a9a9140b72e80b4bfec660798a98494cafdbb57da5eab69001877d941fd"
+    },
+    "back": {
+      "path": "/muscles-3d/standing-quad-stretch-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13130,
+      "sha256": "27407a2867640fafc09b2560e77894d53cfef64fa8181caa6a6990b0184e8f61"
+    }
+  },
+  {
+    "slug": "cable-crossover",
+    "primary": [
+      "Chest"
+    ],
+    "secondary": [
+      "Front delts"
+    ],
+    "front": {
+      "path": "/muscles-3d/cable-crossover-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13332,
+      "sha256": "ae91405f6a9528e7730d3861b14aa4ba94e50be304e26f741cd400cbbed91b97"
+    },
+    "back": {
+      "path": "/muscles-3d/cable-crossover-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13036,
+      "sha256": "06561258740a7acda69b5732b20949e5780d29c87a375c7e36ecc7b3ae8839c6"
+    }
+  },
+  {
+    "slug": "rope-pushdown",
+    "primary": [
+      "Triceps"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/rope-pushdown-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12282,
+      "sha256": "881bc65e2fc5947cef5dc46f6ab22c02e7ddd39ed7746c42836f3d608714ef30"
+    },
+    "back": {
+      "path": "/muscles-3d/rope-pushdown-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13866,
+      "sha256": "750dc7353629db39a535b6e5d62217b006a8a5ae72ef1d7c81f640670e28d751"
+    }
+  },
+  {
+    "slug": "barbell-curl",
+    "primary": [
+      "Biceps"
+    ],
+    "secondary": [
+      "Forearms"
+    ],
+    "front": {
+      "path": "/muscles-3d/barbell-curl-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13580,
+      "sha256": "0aeacbfbc2991faaeb66c2c3586aa4f0ae8f8d91c147de3bd6922992d5e471ad"
+    },
+    "back": {
+      "path": "/muscles-3d/barbell-curl-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13474,
+      "sha256": "adf1fc60a93a1cd45b0aa590701548a1d3aa32acdb505786024c0a26bfcf2cfc"
+    }
+  },
+  {
+    "slug": "wide-grip-lat-pulldown",
+    "primary": [
+      "Lats"
+    ],
+    "secondary": [
+      "Biceps",
+      "Upper back"
+    ],
+    "front": {
+      "path": "/muscles-3d/wide-grip-lat-pulldown-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13856,
+      "sha256": "3130202266f8ace06c4ff1c7790c07b6ec7f1c1be5adf952026424ee7fed2bbb"
+    },
+    "back": {
+      "path": "/muscles-3d/wide-grip-lat-pulldown-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14692,
+      "sha256": "77e748d7483f405cfd43d6d9b823bd9c362c5728580e15fbf6887dabb386f2ef"
+    }
+  },
+  {
+    "slug": "close-grip-lat-pulldown",
+    "primary": [
+      "Lats"
+    ],
+    "secondary": [
+      "Biceps",
+      "Mid back"
+    ],
+    "front": {
+      "path": "/muscles-3d/close-grip-lat-pulldown-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13220,
+      "sha256": "fd92576fe9861f9c5754d5629f479ca3cd59b95e369f64a7e8c72fc4255f2faf"
+    },
+    "back": {
+      "path": "/muscles-3d/close-grip-lat-pulldown-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14202,
+      "sha256": "49a4f302eba62b89ce44b6f6d49e49e9b02665826bb902011125440392055ef3"
+    }
+  },
+  {
+    "slug": "lying-leg-curl",
+    "primary": [
+      "Hamstrings"
+    ],
+    "secondary": [
+      "Calves"
+    ],
+    "front": {
+      "path": "/muscles-3d/lying-leg-curl-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12580,
+      "sha256": "275e9b75b890a0ec727e20f1bd601a4f9721ad2c3cb993f2851d84ce952574b8"
+    },
+    "back": {
+      "path": "/muscles-3d/lying-leg-curl-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14176,
+      "sha256": "1aabde1f21d2c274ece0af62237ecf9695d7d73816bd2ecca7fd066728bedff3"
+    }
+  },
+  {
+    "slug": "skull-crushers",
+    "primary": [
+      "Triceps"
+    ],
+    "secondary": [],
+    "front": {
+      "path": "/muscles-3d/skull-crushers-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 12282,
+      "sha256": "881bc65e2fc5947cef5dc46f6ab22c02e7ddd39ed7746c42836f3d608714ef30"
+    },
+    "back": {
+      "path": "/muscles-3d/skull-crushers-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13866,
+      "sha256": "750dc7353629db39a535b6e5d62217b006a8a5ae72ef1d7c81f640670e28d751"
+    }
+  },
+  {
+    "slug": "neutral-grip-cable-row",
+    "primary": [
+      "Mid back",
+      "Lats"
+    ],
+    "secondary": [
+      "Biceps",
+      "Rear delts"
+    ],
+    "front": {
+      "path": "/muscles-3d/neutral-grip-cable-row-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13220,
+      "sha256": "fd92576fe9861f9c5754d5629f479ca3cd59b95e369f64a7e8c72fc4255f2faf"
+    },
+    "back": {
+      "path": "/muscles-3d/neutral-grip-cable-row-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14402,
+      "sha256": "eda005e8e4443ac086b20db56555f8cf3cf5bf756ce9538a0dbd32e2cbada661"
+    }
+  },
+  {
+    "slug": "barbell-shrugs",
+    "primary": [
+      "Upper back"
+    ],
+    "secondary": [
+      "Forearms"
+    ],
+    "front": {
+      "path": "/muscles-3d/barbell-shrugs-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13216,
+      "sha256": "31b021d991221e364e8888b83d0b71b349bb83de3776c82116e00ee82d501d05"
+    },
+    "back": {
+      "path": "/muscles-3d/barbell-shrugs-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 14466,
+      "sha256": "859dcb2e809f29d4669d0c02208bdbc8e45f2cdc13d4920f8466211cf733c17f"
+    }
+  },
+  {
+    "slug": "incline-db-curl",
+    "primary": [
+      "Biceps"
+    ],
+    "secondary": [
+      "Forearms"
+    ],
+    "front": {
+      "path": "/muscles-3d/incline-db-curl-front.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13580,
+      "sha256": "0aeacbfbc2991faaeb66c2c3586aa4f0ae8f8d91c147de3bd6922992d5e471ad"
+    },
+    "back": {
+      "path": "/muscles-3d/incline-db-curl-back.webp",
+      "width": 440,
+      "height": 600,
+      "bytes": 13474,
+      "sha256": "adf1fc60a93a1cd45b0aa590701548a1d3aa32acdb505786024c0a26bfcf2cfc"
+    }
+  }
+]

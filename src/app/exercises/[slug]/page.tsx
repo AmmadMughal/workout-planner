@@ -8,7 +8,7 @@ import { demoDecisionFor } from '@/data/exerciseVideos';
 import { homeAlternativeFor, isHomeFriendly } from '@/lib/homeGym';
 import { DosDonts } from '@/components/DosDonts';
 import { ExerciseTechniqueMedia, StartFinishCues } from '@/components/ExerciseVideo';
-import { MuscleBodyMap } from '@/components/MuscleBodyMap';
+import { Muscle3DImages } from '@/components/Muscle3DImages';
 import { Btn, Card, Chip, PageTitle } from '@/components/ui';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -169,11 +169,11 @@ export default function ExerciseDetailPage() {
 
       <Section title="Muscles worked">
         <p className="mb-3 text-sm text-[#172B29]/70">
-          Muscle diagram, front and back — approximate regions, not an anatomy chart or a form reference.
+          Original 3D muscle model, front and back — approximate regions, not an anatomy chart, medical reference or form reference.
           The muscles this exercise targets are in <strong className="text-[#c81e1e]">red</strong>,
           the ones that also work in <strong className="text-[#15803d]">green</strong>, the rest in grey.
         </p>
-        <MuscleBodyMap primaryMuscles={ex.primaryMuscles} secondaryMuscles={ex.secondaryMuscles} />
+        <Muscle3DImages exercise={ex} />
         <dl className="mt-4 space-y-2 text-sm">
           <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
             <dt className="shrink-0 font-bold sm:w-44">Target</dt>

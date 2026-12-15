@@ -55,7 +55,7 @@ does not send plans or logs to an application server.
 - **Exercise library** (`/exercises`, `/exercises/[slug]`) — 80 exercises with
   search and muscle, equipment, and level filters; written start/finish
   positions, steps, cues, do's and don'ts, common mistakes, alternatives, and
-  app-drawn muscle diagrams. Media coverage is exact and limited; see below.
+  original 3D muscles-worked renders. Media coverage is exact and limited; see below.
 - **Exercise videos and visuals** (`/visuals`) — Push / Pull / Legs exercises
   grouped by day type. Cards use still posters, photographs, or diagrams;
   selecting one mounts a single player or fallback view.
@@ -108,7 +108,7 @@ exact exercise.
   date, alt text, and accuracy notes.
 - **No GIFs.** All former app-rendered exercise GIFs have been removed and no
   GIF demo is displayed.
-- **3D is not currently shown.** Code retains a narrow stylised-3D allowlist —
+- **The 3D movement model is not currently shown.** Code retains a narrow stylised-3D allowlist —
   `overhead-press`, `lateral-raise`, and `biceps-curl` — for use only where an
   allowlisted exercise has no video. All three now have genuine video, and
   video wins in `demoDecisionFor`, so no exercise currently displays the 3D
@@ -116,8 +116,17 @@ exact exercise.
   reference.
 - **Fallbacks:** an exercise without video shows an accurately matching
   photograph if one exists; otherwise it shows written start/finish positions
-  and an app-drawn muscle diagram, with no “watch demo” claim. Muscle regions
-  in diagrams are approximate.
+  and a muscle diagram, with no “watch demo” claim. Muscle regions are
+  approximate.
+- **Original 3D muscles-worked images.** Each exercise detail page shows
+  front/back WebP renders of our own procedural signed-distance 3D
+  mannequin (`scripts/muscle-3d-shader.glsl`, rendered by
+  `scripts/render-muscle-3d.mjs` into `public/muscles-3d/`, manifest in
+  `src/data/muscle3dManifest.json`). Primary muscles are red, secondary
+  green, the rest grey, driven exactly by the catalogue data. No
+  photograph, stock image, anatomy chart or third-party model is used;
+  regions are approximate teaching regions, not medical anatomy or a form
+  reference. Small list thumbnails keep the lightweight SVG body map.
 
 Video files are not attached until detail-page autoplay conditions are met or
 the user presses Play. Autoplay is suppressed for reduced motion, data saver,
