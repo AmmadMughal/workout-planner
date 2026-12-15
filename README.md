@@ -6,6 +6,14 @@ planning meals, and reviewing progress.
 - **Live app:** https://workout-planner-orpin-psi.vercel.app
 - **Public repository:** https://github.com/AmmadMughal/workout-planner
 
+## Highlights
+
+- 8 gym and home training templates
+- 80-exercise library with workout and meal logging and progress charts
+- Genuine camera video for 55 exercises; where an exact video is not available, the app uses written guidance instead of a close variant
+- Local-first, with no account or cloud sync; the limits are explained below
+- Built with Next.js, React, TypeScript and Tailwind CSS
+
 ## Local-only limits — read first
 
 This is a local-only web app. There is **no backend, no real authentication,
@@ -178,6 +186,10 @@ adherence, progression, nutrition, volume, weight averages, and template
 fit), exercise and home/gym data, security sanitizers and headers, starter
 meals, and photo/video manifests — including licence records, file existence,
 and the video/3D/fallback decision.
+
+## Contributing
+
+Focused issues and pull requests are welcome. Please run the tests, lint and build before submitting. Exercise media must show the exact exercise and include source and licence records. Do not add medical claims or unlicensed media.
 
 ## Licence
 
